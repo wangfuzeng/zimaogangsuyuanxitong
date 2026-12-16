@@ -1,0 +1,21 @@
+{
+  "name": "backend",
+  "version": "1.0.0",
+  "description": "自贸港跨境商品溯源与存证系统 - 业务后端",
+  "main": "index.js",
+  "scripts": {
+    "start": "node ./index.js",
+    "quanbu": "node ./qidongQuanbu.js",
+    "yanshi": "node ./shengchengYanshiShuju.js",
+    "ceshi": "node ./ceshiBackend.js",
+    "test": "node ./ceshiBackend.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "cors": "^2.8.6",
+    "express": "^5.3.0",
+    "multer": "^2.5.0"
+  }
+}

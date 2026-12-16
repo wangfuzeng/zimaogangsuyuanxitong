@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="docx-page-size" content="A4">
+<title>基于区块链的自贸港跨境商品溯源与存证系统设计与实现</title>
+<style>
+:root {
+  /* Typography */
+  --fs-h1: 18pt;
+  --fs-h2: 14pt;
+  --fs-h3: 12.5pt;
+  --fs-body: 12pt;
+  --fs-small: 10.5pt;
+  --fs-code: 9.5pt;
+  --fs-table: 10.5pt;
+  --fs-cover-title: 28pt;
+  --fs-cover-sub: 15pt;
+  --fs-cover-course: 13pt;
+  --ff-heading: "SimHei", "黑体", "Microsoft YaHei", sans-serif;
+  --ff-body: "SimSun", "宋体", serif;
+  --ff-mono: "Consolas", "Courier New", monospace;
+  --lh-body: 1.75;
+  --lh-heading: 1.4;
+  --lh-code: 1.5;
+  --fw-bold: 700;
+  --fw-normal: 400;
+  /* Color */
+  --color-primary: #1F3864;
+  --color-secondary: #2E5C8A;
+  --color-text: #1A1A1A;
+  --color-muted: #5A6472;
+  --color-border: #C8D2DE;
+  --color-bg: #F5F7FA;
+  --color-code-bg: #F4F6F9;
+  --color-th-bg: #E8EDF4;
+  --color-accent: #8C1D18;
+  /* Spacing */
+  --spacing-paragraph: 0.55em;
+  --spacing-section: 1.6em;
+  --spacing-block: 0.9em;
+  --margin-page: 2.5cm;
+  --page-content-width: 16cm;
+}
+
+@page {
+  margin: var(--margin-page);
+  @bottom-center { content: counter(page); }
+}
+@page cover {
+  @bottom-center { content: none; }
+}
+section[role="cover"] { page: cover; }
+
+body {
+  max-width: var(--page-content-width);
+  margin-left: auto;
+  margin-right: auto;
+  font-family: var(--ff-body);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--color-text);
+}
+
+p {
+  font-family: var(--ff-body);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--color-text);
+  text-align: justify;
+  text-indent: 2em;
+  margin: 0 0 var(--spacing-paragraph) 0;
+}
+
+h1, h2, h3 {
+  font-family: var(--ff-heading);
+  color: var(--color-primary);
+  line-height: var(--lh-heading);
+  text-indent: 0;
+  text-align: left;
+}
+h1 {
+  font-size: var(--fs-h1);
+  font-weight: var(--fw-bold);
+  margin: var(--spacing-section) 0 0.7em 0;
+  padding-bottom: 0.25em;
+  border-bottom: 1.5pt solid var(--color-primary);
+}
+h2 {
+  font-size: var(--fs-h2);
+  font-weight: var(--fw-bold);
+  margin: 1.15em 0 0.45em 0;
+}
+h3 {
+  font-size: var(--fs-h3);
+  font-weight: var(--fw-bold);
+  color: var(--color-secondary);
+  margin: 0.9em 0 0.35em 0;
+}
+
+ul, ol {
+  margin: 0 0 var(--spacing-paragraph) 0;
+  padding-left: 2em;
+}
+li {
+  font-family: var(--ff-body);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--color-text);
+  text-indent: 0;
+  margin-bottom: 0.2em;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 0.5em 0 var(--spacing-block) 0;
+}
+th {
+  font-family: var(--ff-heading);
+  font-size: var(--fs-table);
+  font-weight: var(--fw-bold);
+  color: var(--color-primary);
+  background: var(--color-th-bg);
+  border: 0.75pt solid var(--color-border);
+  padding: 5px 7px;
+  text-align: left;
+  text-indent: 0;
+  line-height: 1.45;
+}
+td {
+  font-family: var(--ff-body);
+  font-size: var(--fs-table);
+  color: var(--color-text);
+  border: 0.75pt solid var(--color-border);
+  padding: 5px 7px;
+  text-indent: 0;
+  line-height: 1.55;
+  vertical-align: top;
+}
+caption {
+  font-family: var(--ff-heading);
+  font-size: var(--fs-small);
+  color: var(--color-muted);
+  text-align: left;
+  text-indent: 0;
+  padding-bottom: 3px;
+}
+
+.code-table { margin: 0.35em 0 var(--spacing-block) 0; }
+.code-table td {
+  background: var(--color-code-bg);
+  border: 0.75pt solid var(--color-border);
+  padding: 8px 10px;
+}
+.code-line {
+  font-family: var(--ff-mono);
+  font-size: var(--fs-code);
+  line-height: var(--lh-code);
+  color: #22303F;
+  text-indent: 0;
+  text-align: left;
+  margin: 0;
+  padding: 0;
+}
+
+.diagram-table { margin: 0.4em 0 var(--spacing-block) 0; }
+.diagram-table td {
+  background: var(--color-bg);
+  border: 0.75pt solid var(--color-border);
+  padding: 10px 12px;
+}
+
+.note {
+  font-size: var(--fs-small);
+  color: var(--color-muted);
+  text-indent: 0;
+  text-align: left;
+  margin: 0.2em 0 var(--spacing-block) 0;
+}
+
+.toc-title {
+  font-family: var(--ff-heading);
+  font-size: var(--fs-h1);
+  font-weight: var(--fw-bold);
+  color: var(--color-primary);
+  text-align: center;
+  text-indent: 0;
+  margin: 0 0 1.2em 0;
+  letter-spacing: 4px;
+}
+.toc-list, .toc-list ol, .toc-list ul { list-style: none; }
+.toc-list {
+  margin: 0;
+  padding: 0;
+}
+.toc-list > li {
+  font-family: var(--ff-heading);
+  font-size: 11.5pt;
+  line-height: 1.95;
+  color: var(--color-text);
+  text-indent: 0;
+}
+.toc-list > li > a {
+  color: var(--color-text);
+  text-decoration: none;
+  font-family: var(--ff-heading);
+  font-size: 11.5pt;
+}
+.toc-list ol {
+  margin: 0;
+  padding-left: 2em;
+}
+.toc-list ol > li {
+  font-family: var(--ff-body);
+  font-size: 10.5pt;
+  line-height: 1.75;
+  color: var(--color-muted);
+  text-indent: 0;
+}
+.toc-list ol > li > a {
+  color: var(--color-muted);
+  text-decoration: none;
+  font-family: var(--ff-body);
+  font-size: 10.5pt;
+}
+
+.cover-course {
+  font-family: var(--ff-heading);
+  font-size: var(--fs-cover-course);
+  color: var(--color-muted);
+  text-align: center;
+  text-indent: 0;
+  margin: 0 0 4.5em 0;
+  letter-spacing: 2px;
+}
+.cover-title {
+  font-family: var(--ff-heading);
+  font-size: var(--fs-cover-title);
+  font-weight: var(--fw-bold);
+  color: var(--color-primary);
+  text-align: center;
+  text-indent: 0;
+  line-height: 1.55;
+  margin: 0 0 0.35em 0;
+}
+.cover-sub {
+  font-family: var(--ff-heading);
+  font-size: var(--fs-cover-sub);
+  color: var(--color-secondary);
+  text-align: center;
+  text-indent: 0;
+  margin: 0 0 3.2em 0;
+  letter-spacing: 3px;
+}
+.cover-en {
+  font-family: var(--ff-body);
+  font-size: 10.5pt;
+  color: var(--color-muted);
+  text-align: center;
+  text-indent: 0;
+  margin: 0 0 3.5em 0;
+}
+.cover-info td {
+  font-size: 11pt;
+  border: none;
+  border-bottom: 0.75pt solid var(--color-border);
+  padding: 7px 6px;
+  text-indent: 0;
+}
+.cover-info td.k {
+  font-family: var(--ff-heading);
+  color: var(--color-muted);
+  text-align: center;
+  width: 22%;
+}
+.cover-info td.v {
+  font-family: var(--ff-body);
+  color: var(--color-text);
+  text-align: left;
+}
+.cover-date {
+  font-family: var(--ff-body);
+  font-size: 11.5pt;
+  color: var(--color-muted);
+  text-align: center;
+  text-indent: 0;
+  margin: 3.2em 0 0 0;
+}
+code {
+  font-family: var(--ff-mono);
+  font-size: var(--fs-code);
+  color: #8C1D18;
+}
+.guanjianci {
+  font-size: var(--fs-small);
+  line-height: var(--lh-body);
+}
+code {
+  font-family: var(--ff-mono);
+  font-size: var(--fs-code);
+  color: #8C1D18;
+}
+.guanjianci {
+  font-size: var(--fs-small);
+  line-height: var(--lh-body);
+}
+</style>
+</head>
+<body>
+
+<section role="cover">
+  <p class="cover-course">《区块链技术原理及应用》期末考核 · 小组作业</p>
+  <p class="cover-title">基于区块链的自贸港<br>跨境商品溯源与存证系统</p>
+  <p class="cover-sub">设 计 与 实 现</p>
+  <p class="cover-en">Design and Implementation of a Blockchain-Based Cross-Border<br>Commodity Traceability and Attestation System for Free Trade Ports</p>
+  <table class="cover-info">
+    <tr><td class="k">课程名称</td><td class="v">区块链技术原理及应用</td></tr>
+    <tr><td class="k">项目名称</td><td class="v">自贸港跨境商品溯源与存证系统</td></tr>
+    <tr><td class="k">技术路线</td><td class="v">自研联盟链 + Node.js 后端 + Vue3 前端</td></tr>
+    <tr><td class="k">学院</td><td class="v">________________________</td></tr>
+    <tr><td class="k">专业班级</td><td class="v">________________________</td></tr>
+    <tr><td class="k">小组成员</td><td class="v">王福增　　2412505025</td></tr>
+    <tr><td class="k"></td><td class="v">陈子恒　　2412505023</td></tr>
+    <tr><td class="k"></td><td class="v">郄振华　　2412505002</td></tr>
+    <tr><td class="k"></td><td class="v">孙兆吉　　2412505007</td></tr>
+    <tr><td class="k"></td><td class="v">张家豪　　2412505027</td></tr>
+    <tr><td class="k">指导教师</td><td class="v">________________________</td></tr>
+  </table>
+  <p class="cover-date">2026 年 11 月</p>
+</section>
+
+<section role="cover">
+<nav class="doc-toc" aria-label="文档目录">
+  <p class="toc-title">目 录</p>
+  <ol class="toc-list">
+    <li><a href="#zhaiyao">摘要</a></li>
+    <li><a href="#s1">1 绪论</a>
+      <ol>
+        <li><a href="#s1-1">1.1 研究背景</a></li>
+        <li><a href="#s1-2">1.2 国内外研究与应用现状</a></li>
+        <li><a href="#s1-3">1.3 设计目标</a></li>
+        <li><a href="#s1-4">1.4 报告组织结构</a></li>
+      </ol>
+    </li>
+    <li><a href="#s2">2 需求分析</a>
+      <ol>
+        <li><a href="#s2-1">2.1 业务角色分析</a></li>
+        <li><a href="#s2-2">2.2 功能需求</a></li>
+        <li><a href="#s2-3">2.3 非功能需求</a></li>
+        <li><a href="#s2-4">2.4 与考核要求的对应</a></li>
+      </ol>
+    </li>
+    <li><a href="#s3">3 系统总体设计</a>
+      <ol>
+        <li><a href="#s3-1">3.1 总体架构</a></li>
+        <li><a href="#s3-2">3.2 技术选型与理由</a></li>
+        <li><a href="#s3-3">3.3 模块划分</a></li>
+      </ol>
+    </li>
+    <li><a href="#s4">4 区块链端设计与实现</a>
+      <ol>
+        <li><a href="#s4-1">4.1 区块数据结构</a></li>
+        <li><a href="#s4-2">4.2 哈希计算与链式结构</a></li>
+        <li><a href="#s4-3">4.3 创世区块</a></li>
+        <li><a href="#s4-4">4.4 工作量证明与出块</a></li>
+        <li><a href="#s4-5">4.5 区块与整链校验</a></li>
+        <li><a href="#s4-6">4.6 P2P 网络与共识</a></li>
+        <li><a href="#s4-7">4.7 联盟准入机制</a></li>
+        <li><a href="#s4-8">4.8 Ed25519 签名与链端二次校验</a></li>
+        <li><a href="#s4-9">4.9 节点 HTTP API</a></li>
+        <li><a href="#s4-10">4.10 账本本地持久化</a></li>
+      </ol>
+    </li>
+    <li><a href="#s5">5 业务后端设计与实现</a>
+      <ol>
+        <li><a href="#s5-1">5.1 角色与环节配置</a></li>
+        <li><a href="#s5-2">5.2 密钥管理</a></li>
+        <li><a href="#s5-3">5.3 上链流程</a></li>
+        <li><a href="#s5-4">5.4 链节点客户端与全网聚合</a></li>
+        <li><a href="#s5-5">5.5 数据分层</a></li>
+        <li><a href="#s5-6">5.6 接口设计</a></li>
+      </ol>
+    </li>
+    <li><a href="#s6">6 前端设计与实现</a>
+      <ol>
+        <li><a href="#s6-1">6.1 技术方案</a></li>
+        <li><a href="#s6-2">6.2 页面结构</a></li>
+        <li><a href="#s6-3">6.3 状态管理与接口封装</a></li>
+        <li><a href="#s6-4">6.4 角色名称的中文化</a></li>
+      </ol>
+    </li>
+    <li><a href="#s7">7 关键业务流程与三端联调</a>
+      <ol>
+        <li><a href="#s7-1">7.1 一次凭证上链的完整时序</a></li>
+        <li><a href="#s7-2">7.2 联调中发现并解决的问题</a></li>
+        <li><a href="#s7-3">7.3 一键启动与演示数据</a></li>
+      </ol>
+    </li>
+    <li><a href="#s8">8 系统测试与结果分析</a>
+      <ol>
+        <li><a href="#s8-1">8.1 测试环境与方法</a></li>
+        <li><a href="#s8-2">8.2 三节点联盟链启动测试</a></li>
+        <li><a href="#s8-3">8.3 业务链路测试</a></li>
+        <li><a href="#s8-4">8.4 溯源查询与签名验证</a></li>
+        <li><a href="#s8-5">8.5 权限与顺序拦截测试</a></li>
+        <li><a href="#s8-6">8.6 单证存证与一致性校验</a></li>
+        <li><a href="#s8-7">8.7 篡改检测测试</a></li>
+        <li><a href="#s8-8">8.8 手动同步恢复测试</a></li>
+        <li><a href="#s8-9">8.9 结果分析</a></li>
+      </ol>
+    </li>
+    <li><a href="#s9">9 安全性分析</a>
+      <ol>
+        <li><a href="#s9-1">9.1 威胁模型</a></li>
+        <li><a href="#s9-2">9.2 攻击面与防御措施</a></li>
+        <li><a href="#s9-3">9.3 关键设计的有效性讨论</a></li>
+        <li><a href="#s9-4">9.4 局限性与改进方向</a></li>
+      </ol>
+    </li>
+    <li><a href="#s10">10 总结与展望</a>
+      <ol>
+        <li><a href="#s10-1">10.1 工作总结</a></li>
+        <li><a href="#s10-2">10.2 主要收获</a></li>
+        <li><a href="#s10-3">10.3 后续工作</a></li>
+      </ol>
+    </li>
+    <li><a href="#cankao">参考文献</a></li>
+    <li><a href="#fulu">附录</a></li>
+  </ol>
+</nav>
+</section>
+
+<section role="body" data-page-restart="1"><h1 id="zhaiyao">摘要</h1>
+<p>跨境商品在自贸港的流转涉及境外供应商、保税物流企业与海关监管机构等多方主体，传统中心化溯源系统由单一机构维护数据库，存在数据可被运营方擅自修改、跨主体互不信任、责任界定困难等固有问题。本文以海南自由贸易港进口乳制品为业务场景，设计并实现了一套基于联盟链的跨境商品溯源与存证系统。</p>
+<p>系统由三个业务方各自运行一个对等节点，组成三节点联盟链，采用自研区块链内核而非通用框架，以便完整呈现区块结构、共识机制与网络协议的设计过程。链端以 SHA-256 与工作量证明（难度 3）生成区块，区块哈希由索引、前块哈希、时间戳、业务数据与随机数按固定分隔符序列化后计算，任一字段变动都会导致哈希失配并使后续链条断裂。节点间通过 TCP 长连接与 NDJSON 分帧协议完成握手、最新块广播与整链同步，并在握手阶段依据 P2P 端口白名单执行联盟准入，非授权节点无法接入网络。</p>
+<p>针对"上链内容由谁签发"这一联盟链特有难题，系统引入 Ed25519 数字签名与双重权限校验：业务后端在上链前核对角色与环节的授权关系及前置环节完成情况，链端独立使用公钥白名单对事件签名二次验签，即使攻击者绕过业务后端直接调用节点挖矿接口，也会被链端以 403 拒绝。单证文件本体不写入区块链，仅将 SHA-256 摘要上链，既保护商业隐私又控制链上存储膨胀。</p>
+<p>系统已完整实现并完成联调测试：三节点各持有 16 个区块，账本三方完全一致；模拟六个流转环节与三次单证存证共 15 条凭证，签名验签全部通过；21 项端到端断言全部通过；篡改演示可精确定位到被改动的第 15 号区块。测试结果表明，系统在单点账本被篡改时能够被其余节点识别并恢复，满足跨境商品溯源场景对数据不可篡改与多方可信的核心要求。</p>
+<p class="guanjianci"><strong>关键词</strong>：联盟链；跨境商品溯源；数字签名；工作量证明；自贸港</p>
+<h1 id="s1">1 绪论</h1>
+<h2 id="s1-1">1.1 研究背景</h2>
+<p>自由贸易港以"一线放开、二线管住"为监管特征，境外商品进入港内保税仓储、再经查验放行进入国内市场，整个链条跨越关境、涉及多个监管与商业主体。以进口乳制品为例，一罐奶粉从境外工厂出厂到消费者手中，需要经过出厂检验、装船起运、到港入区、保税入库、海关查验、海关放行六个环节，每个环节由不同主体办理并产生各自的单据。</p>
+<p>当前的溯源实践多采用中心化平台模式：由某一方（通常是平台运营企业或监管部门）建设数据库，各参与方将数据报送至该平台。这种模式存在三个结构性缺陷。</p>
+<p>第一，<strong>数据可被运营方修改</strong>。中心化数据库的管理员拥有最高权限，历史记录可以被无痕更新。当发生质量纠纷时，消费者与监管方无法仅凭平台数据显示的记录判断其真实性，因为记录本身缺乏自证能力。</p>
+<p>第二，<strong>跨主体互不信任</strong>。供应商不愿将完整的批次成本与工艺数据交给物流方，物流方不愿将温控记录完全开放给供应商，海关则需要独立核验而非采信企业自报。中心化平台要求各方让渡数据控制权，协调成本高。</p>
+<p>第三，<strong>责任界定困难</strong>。一旦出现商品变质或标签不符，需要回溯是出厂即存在问题、运输途中温控失效，还是仓储环节超期。中心化记录在事后难以作为可信证据。</p>
+<p>区块链技术以其链式哈希结构、分布式账本与密码学签名机制，为上述问题提供了新的解题思路：数据一旦写入即难以篡改，多方各持一份账本可相互印证，数字签名使每一条记录都能追溯到签发主体。</p>
+<h2 id="s1-2">1.2 国内外研究与应用现状</h2>
+<p>公有链如比特币、以太坊通过工作量证明与最长链原则在开放网络中达成共识，但其完全去中心化、交易公开、吞吐量低的特性不适合商业场景。联盟链（Consortium Blockchain）限定参与节点为预先授权的机构，采用准入机制与更高效的共识算法，在性能与隐私上更契合产业需求。Hyperledger Fabric 以通道（Channel）隔离业务数据、以可插拔共识适配不同信任模型；FISCO BCOS 作为国产联盟链平台，提供并行交易执行与国密算法支持，在国内金融、政务场景有较多落地。</p>
+<p>在溯源领域，国内外已有食品、药品、农产品等方向的联盟链实践，普遍采用"链上存哈希、链下存文件"的分层思路，并引入物联网设备自动采集数据以减少人工录入的作假空间。</p>
+<p>然而，现有教学与研究项目多直接调用成熟框架的接口，学习者对"区块如何生成、哈希如何串联、节点如何同步、签名如何验证"等底层机制缺乏直观认识。本文选择自研区块链内核，正是为了在可控的代码规模内完整呈现这些机制，并在其之上叠加真实业务规则。</p>
+<h2 id="s1-3">1.3 设计目标</h2>
+<p>本文的设计目标可归纳为四点。</p>
+<ol>
+  <li><strong>构建一个真实可运行的多节点联盟链</strong>，至少三个业务方各运行一个节点，节点间能自动发现、广播区块、同步账本，并对非联盟成员拒绝接入。</li>
+  <li><strong>实现完整的业务闭环</strong>，覆盖商品建档、六个流转环节上链、单证哈希存证、全链路溯源查询与一致性校验。</li>
+  <li><strong>建立可信的签发与校验机制</strong>，使每一条上链凭证都能证明"由谁、在何时、于何地签发"，并能抵御绕过业务层的伪造上链。</li>
+  <li><strong>提供可演示的篡改检测能力</strong>，能够直观展示单点账本被修改后如何被定位与恢复。</li>
+</ol>
+<h2 id="s1-4">1.4 报告组织结构</h2>
+<p>本文共十章。第 1 章阐述背景与目标；第 2 章进行需求分析；第 3 章给出总体架构与技术选型；第 4 至 6 章分别论述区块链端、业务后端与前端的设计与实现；第 7 章梳理关键业务流程与三端联调；第 8 章给出测试方案与结果分析；第 9 章分析系统安全性；第 10 章总结全文并展望后续工作。</p>
+<h1 id="s2">2 需求分析</h1>
+<h2 id="s2-1">2.1 业务角色分析</h2>
+<p>系统设定三个业务方，分别对应跨境链路中职责差异明显的三类主体。这一划分既是业务现实，也决定了联盟链的节点构成。</p>
+<table>
+  <thead>
+    <tr><th>业务角色</th><th>承担机构（示例）</th><th>职责</th><th>对应节点</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>海外供应商</td><td>澳大利亚 NaturGold 乳业有限公司</td><td>商品出厂备案、装船起运，是溯源链的起点</td><td>节点一</td></tr>
+    <tr><td>保税物流仓</td><td>海口综保区国际物流有限公司</td><td>跨境运输、到港入区、保税仓储，衔接境外与关内</td><td>节点二</td></tr>
+    <tr><td>自贸港海关</td><td>海口海关驻综保区办事处</td><td>抽样查验、报关单核销、准予放行</td><td>节点三</td></tr>
+  </tbody>
+</table>
+<p>三个角色的利益诉求并不一致：供应商希望证明产品出厂合格，物流方希望证明运输过程合规以免除责任，海关需要独立验证而非采信企业自述。正是这种"互不完全信任"的关系，构成了引入联盟链而非中心化数据库的业务动因。</p>
+<h2 id="s2-2">2.2 功能需求</h2>
+<p><strong>（1）商品建档</strong>。供应商录入商品名称、品牌、规格、批次、原产地、分类等信息，系统生成全局唯一的溯源码，格式为 <code>FTP-年月日-四位序号</code>（FTP 取自 Free Trade Port）。溯源码是后续所有环节的关联主键。</p>
+<p><strong>（2）流转凭证上链</strong>。六个环节依次办理，每个环节生成一条结构化凭证，包含事件编号、溯源码、商品编码与名称、环节编码与名称、操作角色、发生地点、单证名称与哈希、备注、时间戳，并附带签发者的公钥与数字签名。凭证写入区块后通过 P2P 广播给联盟内其余节点。</p>
+<p><strong>（3）单证哈希存证</strong>。原产地证明、卫生证书、入境货物检验检疫证明等随附单据以文件形式上传，系统计算其 SHA-256 摘要并将摘要上链；文件本体保存在业务方本地，随时可通过重新计算哈希与链上记录比对，验证文件是否被改动。</p>
+<p><strong>（4）全链路溯源查询</strong>。消费者或监管方输入溯源码，系统返回该商品的基本档案、六个环节的完成进度、每个环节的时间线与签发主体、每条凭证的签名有效性、该凭证被几个节点共同持有，以及关联单证清单。</p>
+<p><strong>（5）节点监控与账本浏览</strong>。展示三个节点的在线状态、区块高度、邻居数量、最新区块哈希；支持查看任一节点的完整账本，展开区块查看业务载荷与原始 JSON。</p>
+<p><strong>（6）篡改检测演示</strong>。提供一键演示能力：读取某节点账本副本，改动其中一条记录，再用与链端相同的校验逻辑复算全链，返回"篡改前通过、篡改后定位到第 N 号区块失败"的对比结果。</p>
+<h2 id="s2-3">2.3 非功能需求</h2>
+<table>
+  <thead>
+    <tr><th>类别</th><th>要求</th><th>实现约束</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>可信性</td><td>任一节点单方面修改账本，必须能被识别</td><td>链式哈希 + 数字签名 + 三方副本交叉校验</td></tr>
+    <tr><td>权限控制</td><td>角色只能签发自己负责的环节</td><td>后端业务规则校验 + 链端白名单二次校验</td></tr>
+    <tr><td>可追溯</td><td>每条凭证能定位到签发主体与出块位置</td><td>凭证携带公钥与签名，区块携带高度与哈希</td></tr>
+    <tr><td>隐私性</td><td>单证文件本体不外泄、不占用链上空间</td><td>仅上链 SHA-256 摘要，文件留本地</td></tr>
+    <tr><td>可扩展</td><td>增加业务方不需改动前端</td><td>角色与环节配置由后端接口统一下发</td></tr>
+    <tr><td>可运行性</td><td>本地即可完整演示，不依赖外部服务</td><td>纯 Node.js 实现，无数据库、无云依赖</td></tr>
+  </tbody>
+</table>
+<h2 id="s2-4">2.4 与考核要求的对应</h2>
+<p>课程考核要求明确指出：项目由 <code>backend</code>、<code>contracts</code>、<code>frontend</code>、<code>wendang</code> 四个目录组成；至少三个业务方构成多节点联盟链；区块链端可采用自研模型；后端推荐使用 JavaScript；前端使用 Vue3 或 React；<strong>项目不要求上线、不要求提供 URL，在本地运行即可</strong>。本文的实现严格遵循这一约束：区块链端为纯自研实现，后端为 Node.js + Express，前端为 Vue3 + Vite，全部服务运行于本机回环地址。</p>
+<h1 id="s3">3 系统总体设计</h1>
+<h2 id="s3-1">3.1 总体架构</h2>
+<p>系统采用三层架构，自下而上依次为区块链层、业务服务层与表现层。</p>
+<table class="diagram-table">
+  <tr><td>
+    <p class="code-line">┌─────────────────────────────────────────────────────┐</p>
+    <p class="code-line">│  表现层  Vue3 + Vite（7 个页面，经 /api 代理访问后端）  │</p>
+    <p class="code-line">└───────────────────────┬─────────────────────────────┘</p>
+    <p class="code-line">                        │ HTTP / JSON</p>
+    <p class="code-line">┌───────────────────────▼─────────────────────────────┐</p>
+    <p class="code-line">│  业务服务层  Node.js + Express（4000）                │</p>
+    <p class="code-line">│  密钥管理 · 事件规范化与签名 · 业务规则校验           │</p>
+    <p class="code-line">│  商品与单证本地存储 · 链节点 HTTP 客户端              │</p>
+    <p class="code-line">└───────────────────────┬─────────────────────────────┘</p>
+    <p class="code-line">                        │ HTTP / JSON（写自己节点，读全网聚合）</p>
+    <p class="code-line">┌───────────────────────▼─────────────────────────────┐</p>
+    <p class="code-line">│  区块链层  三节点联盟链                               │</p>
+    <p class="code-line">│  ┌──────────┐   ┌──────────┐   ┌──────────┐        │</p>
+    <p class="code-line">│  │ 供应商节点│◄─►│ 物流节点 │◄─►│ 海关节点 │        │</p>
+    <p class="code-line">│  │ 2727/3001│   │ 2728/3002│   │ 2729/3003│        │</p>
+    <p class="code-line">│  └──────────┘   └──────────┘   └──────────┘        │</p>
+    <p class="code-line">│  区块结构 · PoW 共识 · P2P 网络 · 验签与准入          │</p>
+    <p class="code-line">└─────────────────────────────────────────────────────┘</p>
+  </td></tr>
+</table>
+<p>各节点同时暴露两个端口：P2P 端口（2727/2728/2729）用于节点间 TCP 通信，API 端口（3001/3002/3003）用于业务后端调用。这一分离使共识网络与业务访问在协议层互不干扰。</p>
+<h2 id="s3-2">3.2 技术选型与理由</h2>
+<table>
+  <thead>
+    <tr><th>层次</th><th>选型</th><th>选择理由</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>区块链端</td><td>自研（Node.js + crypto + net）</td><td>完整呈现区块结构、哈希计算、PoW、P2P 协议与验签流程；代码量可控（合约层约 1100 行），便于逐行讲解；不引入框架黑盒</td></tr>
+    <tr><td>后端</td><td>Node.js 22 + Express 5</td><td>与链端同语言，签名原文拼接逻辑可在两侧保持完全一致，避免跨语言序列化差异导致的验签失败</td></tr>
+    <tr><td>前端</td><td>Vue3 + Vue Router + Vite</td><td>组合式 API 便于组织多页面的异步数据加载；Vite 提供秒级热更新；不引入 UI 框架，手写设计系统以控制视觉一致性</td></tr>
+    <tr><td>密码学</td><td>Node 内置 crypto</td><td>Ed25519 签名与 SHA-256 均为标准库能力，无需第三方依赖，减少供应链风险</td></tr>
+  </tbody>
+</table>
+<p>选择自研而非 Hardhat 或 FISCO BCOS，是本设计的关键取舍。框架方案能更快得到可运行的链，但区块如何生成、P2P 如何握手、签名如何进入校验流程，都被封装在框架内部。对于以理解原理为目标的教学项目，自研实现的教学价值显著高于工程效率。</p>
+<h2 id="s3-3">3.3 模块划分</h2>
+<table class="code-table">
+  <tr><td>
+    <p class="code-line">contracts/                    区块链端</p>
+    <p class="code-line">  Block.js                    区块数据结构与创世区块</p>
+    <p class="code-line">  Blockchain.js               挖矿、校验、分叉替换、按溯源码查询</p>
+    <p class="code-line">  P2p.js                      P2P 网络：握手、广播、同步、准入</p>
+    <p class="code-line">  messages.js                 协议报文构造</p>
+    <p class="code-line">  messages-type.js            消息类型常量</p>
+    <p class="code-line">  qianmingJiaoyan.js          链端 Ed25519 验签与角色授权校验</p>
+    <p class="code-line">  jiedianFuwu.js              节点 HTTP API</p>
+    <p class="code-line">  index.js                    节点启动入口</p>
+    <p class="code-line">  cli.js                      单机交互命令行</p>
+    <p class="code-line">  bendiCunchu.js              账本本地持久化</p>
+    <p class="code-line">  peizhi/lianmeng.js          联盟成员与准入白名单</p>
+    <p class="code-line">&nbsp;</p>
+    <p class="code-line">backend/                      业务后端</p>
+    <p class="code-line">  gongju/qianmingGongju.js    密钥生成、规范化原文、签名、文件哈希</p>
+    <p class="code-line">  gongju/qukuailianKehu.js    链节点 HTTP 客户端与全网事件聚合</p>
+    <p class="code-line">  gongju/bendiShuju.js        商品与单证本地存储</p>
+    <p class="code-line">  gongju/suyuanGongju.js      流转进度推导</p>
+    <p class="code-line">  luyou/                      五组业务路由</p>
+    <p class="code-line">  index.js                    入口、路由挂载、静态托管</p>
+    <p class="code-line">&nbsp;</p>
+    <p class="code-line">frontend/                     前端</p>
+    <p class="code-line">  src/views/                  七个页面</p>
+    <p class="code-line">  src/api.js                  接口封装</p>
+    <p class="code-line">  src/styles.css              设计系统</p>
+  </td></tr>
+</table>
+<p>三层代码合计 8576 行（不含依赖与构建产物），其中链端约 1100 行、后端约 1600 行、前端约 5200 行（含样式）。</p>
+<h1 id="s4">4 区块链端设计与实现</h1>
+<h2 id="s4-1">4.1 区块数据结构</h2>
+<p>区块是链的基本单元。本系统将区块定义为包含六个字段的对象。</p>
+<table class="code-table">
+  <tr><td>
+    <p class="code-line">class Block {</p>
+    <p class="code-line">    constructor(index, previousHash, timestamp, data, hash, nonce) {</p>
+    <p class="code-line">        this.index = index;               // 区块索引（高度）</p>
+    <p class="code-line">        this.previousHash = previousHash; // 前一个区块的哈希</p>
+    <p class="code-line">        this.timestamp = timestamp;       // 出块时间戳（毫秒）</p>
+    <p class="code-line">        this.data = data;                 // 业务载荷，支持字符串或结构化对象</p>
+    <p class="code-line">        this.hash = hash;                 // 当前区块哈希，区块唯一标识</p>
+    <p class="code-line">        this.nonce = nonce;               // 工作量证明计数器</p>
+    <p class="code-line">    }</p>
+    <p class="code-line">}</p>
+  </td></tr>
+</table>
+<p>其中 <code>data</code> 字段被设计为可容纳结构化对象，这是相对教学版单字符串模型的关键改造。跨境溯源的凭证天然是结构化的（包含溯源码、环节、角色、地点等十余个字段），若强行序列化为字符串，后续按溯源码检索与前端渲染都需要反复解析，既低效又易错。改造后，链上直接存储 JSON 对象，查询时可对其字段建索引式过滤。</p>
+<h2 id="s4-2">4.2 哈希计算与链式结构</h2>
+<p>区块哈希的计算方式是整个不可篡改性质的根基。本系统采用固定分隔符拼接后做 SHA-256：</p>
+<table class="code-table">
+  <tr><td>
+    <p class="code-line">calculateHash(index, previousHash, timestamp, data, nonce) {</p>
+    <p class="code-line">    const xuliehuaNeirong =</p>
+    <p class="code-line">        `${index}|${previousHash}|${timestamp}|${JSON.stringify(data)}|${nonce}`;</p>
+    <p class="code-line">    return crypto.createHash('sha256').update(xuliehuaNeirong).digest('hex');</p>
+    <p class="code-line">}</p>
+  </td></tr>
+</table>
+<p>这一实现包含两个刻意的设计决策。</p>
+<p><strong>第一，使用分隔符而非直接字符串连接。</strong> 若采用 <code>index + previousHash + timestamp + data + nonce</code> 直接相连，不同字段组合可能产生相同拼接结果（例如 <code>index=1, data="23"</code> 与 <code>index=12, data="3"</code> 均得到 <code>"123"</code>），形成哈希碰撞的构造空间。插入 <code>|</code> 分隔符后，字段边界明确，消除了这类歧义。</p>
+<p><strong>第二，对 <code>data</code> 做 <code>JSON.stringify</code> 而非隐式转换。</strong> JavaScript 中对象参与字符串运算会调用 <code>toString()</code>，结果为 <code>[object Object]</code>。若不显式序列化，所有结构化数据的哈希将完全相同，篡改数据不会改变哈希，链式结构彻底失效。这一陷阱在初学者实现中极为常见，本系统通过显式序列化规避。</p>
+<p>链式结构通过 <code>previousHash</code> 字段建立：每个区块记录前一块的哈希，形成单向链表。修改第 N 块的任何内容会导致其哈希变化，进而使第 N+1 块的 <code>previousHash</code> 失配，误差沿链条向后传播，因此篡改必须重算该块之后的所有区块并重新完成工作量证明，成本随链长线性增长。</p>
+<h2 id="s4-3">4.3 创世区块</h2>
+<p>创世区块是链的起点，必须全网一致，否则各节点无法就链的合法性达成共识。本系统固定其全部字段：</p>
+<table class="code-table">
+  <tr><td>
+    <p class="code-line">static get genesis() {</p>
+    <p class="code-line">    return new Block(</p>
+    <p class="code-line">        0,</p>
+    <p class="code-line">        '0',</p>
+    <p class="code-line">        1508270000000,</p>
+    <p class="code-line">        'first block',</p>
+    <p class="code-line">        '000b46a619521114027f1ec029fb1c2183dc8605cc7faf8a8a8a92fb828df7ab',</p>
+    <p class="code-line">        1030</p>
+    <p class="code-line">    );</p>
+    <p class="code-line">}</p>
+  </td></tr>
+</table>
+<p>其中 <code>previousHash</code> 取 <code>'0'</code> 表示无前驱；<code>nonce=1030</code> 与对应哈希是在难度 3 下满足前导三个零的解。校验整链时，第一步即将链首区块与 <code>Block.genesis</code> 做深度比较，若不一致则整链判定为非法——这阻止了攻击者通过替换创世块重建一条自洽但内容虚假的链。</p>
+<h2 id="s4-4">4.4 工作量证明与出块</h2>
+<p>出块过程即求解满足难度条件的 nonce。本系统难度设为 3，即哈希需以 <code>000</code> 开头，平均需要约 16³ ≈ 4096 次尝试。</p>
+<table class="code-table">
+  <tr><td>
+    <p class="code-line">generateNextBlock(data) {</p>
+    <p class="code-line">    const nextIndex = this.latestBlock.index + 1;</p>
+    <p class="code-line">    const previousHash = this.latestBlock.hash;</p>
+    <p class="code-line">    let timestamp = new Date().getTime();</p>
+    <p class="code-line">    let nonce = 0;</p>
+    <p class="code-line">    let nextHash = this.calculateHash(nextIndex, previousHash, timestamp, data, nonce);</p>
+    <p class="code-line">&nbsp;</p>
+    <p class="code-line">    while (!this.isValidHashDifficulty(nextHash)) {</p>
+    <p class="code-line">        nonce = nonce + 1;</p>
+    <p class="code-line">        timestamp = new Date().getTime();</p>
+    <p class="code-line">        nextHash = this.calculateHash(nextIndex, previousHash, timestamp, data, nonce);</p>
+    <p class="code-line">    }</p>
+    <p class="code-line">    return new Block(nextIndex, previousHash, timestamp, data, nextHash, nonce);</p>
+    <p class="code-line">}</p>
+  </td></tr>
+</table>
+<p>难度选择为 3 是教学场景下的权衡：难度 4 会使单块出块耗时上升一个数量级，演示时出现明显卡顿；难度 2 则过于容易，篡改后重算的成本低到无法体现攻击代价。难度 3 下出块通常在数十毫秒内完成，既流畅又能说明"篡改需要重算"这一成本结构。</p>
+<p>需要说明的是，联盟链的真实生产环境通常采用 PBFT、Raft 等无挖矿的共识算法，因为参与节点已通过准入机制筛选，无需以算力消耗换取抗女巫攻击能力。本系统保留 PoW，目的是完整呈现共识层的工作机制，这一点在第 10 章作为改进方向讨论。</p>
+<h2 id="s4-5">4.5 区块与整链校验</h2>
+<p>校验分两个层次。单块校验检查其与前一区块的衔接关系：</p>
+<table class="code-table">
+  <tr><td>
+    <p class="code-line">jianchaHoujiQukuai(nextBlock, previousBlock) {</p>
+    <p class="code-line">    if (previousBlock.index + 1 !== nextBlock.index)</p>
+    <p class="code-line">        return `区块 #${nextBlock.index} 的索引不连续`;</p>
+    <p class="code-line">    if (previousBlock.hash !== nextBlock.previousHash)</p>
+    <p class="code-line">        return `区块 #${nextBlock.index} 的 previousHash 与上一区块不匹配`;</p>
+    <p class="code-line">    if (nextBlockHash !== nextBlock.hash)</p>
+    <p class="code-line">        return `区块 #${nextBlock.index} 的哈希与内容不匹配（数据可能被篡改）`;</p>
+    <p class="code-line">    if (!this.isValidHashDifficulty(nextBlockHash))</p>
+    <p class="code-line">        return `区块 #${nextBlock.index} 不满足工作量证明难度要求`;</p>
+    <p class="code-line">    // 业务区块额外做签名与权限重验</p>
+    <p class="code-line">    const qianmingCuowu = syJiaoyanShijianQianming(nextBlock.data, false);</p>
+    <p class="code-line">    if (qianmingCuowu) return `区块 #${nextBlock.index} 签名校验失败: ${qianmingCuowu}`;</p>
+    <p class="code-line">    return null;</p>
+    <p class="code-line">}</p>
+  </td></tr>
+</table>
+<p>该函数返回<strong>具体的中文失败原因</strong>而非布尔值。这一设计直接影响可用性：当校验失败时，系统能直接告诉用户"第 15 号区块的哈希与内容不匹配"，而不是笼统的"链非法"。在演示与答辩场景下，错误定位能力比错误判定本身更有说服力。</p>
+<p>整链校验在此基础上遍历全部区块，并在开头额外比对创世区块，最终返回 <code>{ valid, invalidIndex, reason }</code> 三元组。<code>invalidIndex</code> 为出错区块的高度，供前端直接高亮定位。</p>
+<h2 id="s4-6">4.6 P2P 网络与共识</h2>
+<h4>4.6.1 传输协议</h4>
+<p>节点间使用 TCP 长连接。由于 TCP 是字节流协议，不保证消息边界，因此需要应用层分帧。本系统采用 NDJSON（Newline Delimited JSON）：每条消息序列化为一行 JSON 并以 <code>\n</code> 结尾，接收端按换行符切分。</p>
+<table class="code-table">
+  <tr><td>
+    <p class="code-line">connection.on('data', (shuju) =&gt; {</p>
+    <p class="code-line">    huancun += shuju.toString('utf8');</p>
+    <p class="code-line">    const xiaoxiLiebiao = huancun.split('\n');</p>
+    <p class="code-line">    huancun = xiaoxiLiebiao.pop();   // 最后一段可能是半包，留待下次</p>
+    <p class="code-line">    for (const hangWenben of xiaoxiLiebiao) { /* 逐条解析处理 */ }</p>
+    <p class="code-line">});</p>
+  </td></tr>
+</table>
+<p>关键在于 <code>pop()</code> 的处理：拆包后最后一段可能是不完整的半包（消息尚未收完），必须留在缓冲区等待后续数据到达，否则会解析失败并丢失消息。这是流式协议实现中最容易出错的地方。</p>
+<h4>4.6.2 消息类型</h4>
+<p>协议定义五类消息，覆盖节点交互的完整生命周期。</p>
+<table>
+  <thead>
+    <tr><th>类型</th><th>值</th><th>方向</th><th>语义</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>REQUEST_LATEST_BLOCK</td><td>0</td><td>请求方 → 邻居</td><td>请求对方最新区块</td></tr>
+    <tr><td>RECEIVE_LATEST_BLOCK</td><td>1</td><td>响应方 → 请求方</td><td>返回最新区块</td></tr>
+    <tr><td>REQUEST_LATEST_BLOCKCHAIN</td><td>2</td><td>请求方 → 邻居</td><td>请求对方完整账本</td></tr>
+    <tr><td>RECEIVE_LATEST_BLOCKCHAIN</td><td>3</td><td>响应方 → 请求方</td><td>返回完整账本</td></tr>
+    <tr><td>HANDSHAKE</td><td>4</td><td>双向</td><td>交换监听端口与节点身份</td></tr>
+  </tbody>
+</table>
+<p>握手消息在建立连接后立即发送，携带本节点的 P2P 监听端口与身份标识。之所以只交换"监听端口"而非"远端端口"，是因为 TCP 连接的远端端口是发起方临时分配的，无法用于识别身份；只有监听端口才是节点的稳定标识。</p>
+<h4>4.6.3 区块同步与最长链原则</h4>
+<p>节点收到邻居的最新块后，按以下逻辑决策：</p>
+<table class="code-table">
+  <tr><td>
+    <p class="code-line">const bendiLianYouxiao = this.blockchain.isValidChain();</p>
+    <p class="code-line">&nbsp;</p>
+    <p class="code-line">// 情况一：本地链已失效（被篡改），直接请求整链恢复</p>
+    <p class="code-line">if (!bendiLianYouxiao) {</p>
+    <p class="code-line">    this.write(peer, Messages.getBlockchain());</p>
+    <p class="code-line">    return;</p>
+    <p class="code-line">}</p>
+    <p class="code-line">// 情况二：与本地最新块完全相同，忽略</p>
+    <p class="code-line">if (chuanruQukuai.hash === bendiZuixinQukuai.hash) return;</p>
+    <p class="code-line">&nbsp;</p>
+    <p class="code-line">// 情况三：刚好可接在本地链末尾，直接追加</p>
+    <p class="code-line">if (bendiZuixinQukuai.hash === chuanruQukuai.previousHash) {</p>
+    <p class="code-line">    this.blockchain.addBlock(chuanruQukuai);</p>
+    <p class="code-line">    return;</p>
+    <p class="code-line">}</p>
+    <p class="code-line">// 情况四：对方更高或同高但哈希不同，请求整链对比</p>
+    <p class="code-line">if (chuanruQukuai.index &gt;= bendiZuixinQukuai.index) {</p>
+    <p class="code-line">    this.write(peer, Messages.getBlockchain());</p>
+    <p class="code-line">}</p>
+  </td></tr>
+</table>
+<p>情况一是本系统相对教学版的重要增强。教学版仅在"对方链更长"时才替换，这意味着一旦本地账本被篡改，其链长不变而校验失败，节点将永远无法自我修复——因为替换条件不成立。本系统在校验失败时主动向邻居请求整链，并在 <code>replaceChain</code> 中允许"本地无效且对方链不短于本地"时执行替换，使节点具备了自愈能力。</p>
+<p><code>replaceChain</code> 的替换条件相应地改为：</p>
+<table class="code-table">
+  <tr><td>
+    <p class="code-line">const bendiYouxiao = this.isValidChain(this.blockchain);</p>
+    <p class="code-line">const kenengTihuan = this.isChainLonger(newChain)</p>
+    <p class="code-line">    || (!bendiYouxiao &amp;&amp; newChain.length &gt;= this.blockchain.length);</p>
+  </td></tr>
+</table>
+<h2 id="s4-7">4.7 联盟准入机制</h2>
+<p>联盟链与公有链的根本差异在于<strong>参与节点必须经过授权</strong>。本系统在握手阶段实施准入控制。</p>
+<p>联盟成员配置独立为 <code>peizhi/lianmeng.js</code>，记录三个节点的身份标识、机构名称、P2P 端口与 API 端口。节点启动时将该配置中的 P2P 端口集合作为准入白名单：</p>
+<table class="code-table">
+  <tr><td>
+    <p class="code-line">shifouLianmengChengyuan(duankou) {</p>
+    <p class="code-line">    if (!this.lianmengDuankou) return true;  // 未配置时不启用（单机演示）</p>
+    <p class="code-line">    return this.lianmengDuankou.includes(Number(duankou));</p>
+    <p class="code-line">}</p>
+  </td></tr>
+</table>
+<p>收到握手消息后立即判定：</p>
+<table class="code-table">
+  <tr><td>
+    <p class="code-line">if (!this.shifouLianmengChengyuan(peer.peerInfo.port)) {</p>
+    <p class="code-line">    console.log('联盟准入拦截：端口 ... 不是联盟授权成员，断开该连接');</p>
+    <p class="code-line">    peer.destroy();</p>
+    <p class="code-line">}</p>
+  </td></tr>
+</table>
+<p>被拦截的节点无法同步账本、无法广播区块，等同于被排除在网络之外。值得注意的是，准入判定放在<strong>握手之后</strong>而非连接建立时，因为连接建立时只能拿到远端临时端口，无法据此判断身份；必须先通过握手取得对方声明的监听端口，再做白名单比对。这一时序要求是协议设计中的隐含约束。</p>
+<h2 id="s4-8">4.8 Ed25519 签名与链端二次校验</h2>
+<p>这是本系统在业务可信性上的核心设计。</p>
+<p><strong>问题</strong>：区块能保证"写入后不可改"，但无法保证"写入的内容是本人写的"。若不额外处理，任何人只要能访问到任一节点的 <code>/mineBlock</code> 接口，就可以伪造一条"海关已放行"的凭证并广播全网，而链的哈希校验完全通过——因为区块本身是合法构造的。</p>
+<p><strong>方案</strong>：为每个业务方生成一对 Ed25519 密钥，私钥仅保存在本机构后端目录，公钥写入链端白名单。上链前用私钥对规范化后的事件内容签名，签名随事件一同进入区块 <code>data</code>；链端在每次校验区块时用白名单中的公钥验签。</p>
+<p>签名原文的规范化是跨主体验签的前提。若两侧序列化方式不一致（字段顺序不同、缺省值处理不同），同一事件的签名字节流就会不同，验签必然失败。因此两侧共用同一套固定字段顺序：</p>
+<table class="code-table">
+  <tr><td>
+    <p class="code-line">function goujianGuifanWenben(shijian) {</p>
+    <p class="code-line">    const guifanDuixiang = {</p>
+    <p class="code-line">        shijianBianhao: shijian.shijianBianhao || '',</p>
+    <p class="code-line">        suyuanMa: shijian.suyuanMa || '',</p>
+    <p class="code-line">        shangpinBianma: shijian.shangpinBianma || '',</p>
+    <p class="code-line">        shangpinMingcheng: shijian.shangpinMingcheng || '',</p>
+    <p class="code-line">        huanjie: shijian.huanjie || '',</p>
+    <p class="code-line">        huanjieMingcheng: shijian.huanjieMingcheng || '',</p>
+    <p class="code-line">        caozuoJuese: shijian.caozuoJuese || '',</p>
+    <p class="code-line">        didian: shijian.didian || '',</p>
+    <p class="code-line">        danzhengMingcheng: shijian.danzhengMingcheng || '',</p>
+    <p class="code-line">        danzhengHash: shijian.danzhengHash || '',</p>
+    <p class="code-line">        beizhu: shijian.beizhu || '',</p>
+    <p class="code-line">        shijianchuo: shijian.shijianchuo || 0</p>
+    <p class="code-line">    };</p>
+    <p class="code-line">    return JSON.stringify(guifanDuixiang);</p>
+    <p class="code-line">}</p>
+  </td></tr>
+</table>
+<p>注意 <code>gongyao</code> 与 <code>qianming</code> 两个字段被排除在签名原文之外——否则会形成"签名的内容包含签名本身"的循环依赖。<code>|| ''</code> 的缺省补齐确保未传字段不产生 <code>undefined</code>，因为 <code>JSON.stringify</code> 会直接丢弃值为 <code>undefined</code> 的键，导致两侧字段数量不一致。</p>
+<p>链端校验分为四道关卡，任一失败即拒绝：</p>
+<table>
+  <thead>
+    <tr><th>关卡</th><th>检查内容</th><th>失败含义</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>1</td><td>事件是否携带公钥与签名</td><td>企图绕过签名直接上链</td></tr>
+    <tr><td>2</td><td>公钥是否与白名单登记的完全一致</td><td>伪造身份</td></tr>
+    <tr><td>3</td><td>角色是否有权签发该环节</td><td>越权操作</td></tr>
+    <tr><td>4</td><td>Ed25519 验签是否通过</td><td>内容被篡改或非本人私钥签发</td></tr>
+  </tbody>
+</table>
+<table class="code-table">
+  <tr><td>
+    <p class="code-line">const jueseJilu = baimingdan[shijian.caozuoJuese];</p>
+    <p class="code-line">if (!jueseJilu) return `未知或未授权的角色身份: ${shijian.caozuoJuese}`;</p>
+    <p class="code-line">if (shijian.gongyao !== jueseJilu.gongyao)</p>
+    <p class="code-line">    return `角色 ... 的公钥与链端白名单不匹配（疑似伪造身份）`;</p>
+    <p class="code-line">if (!jueseJilu.yunxuHuanjie.includes(shijian.huanjie))</p>
+    <p class="code-line">    return `链端权限拦截：角色 ... 无权签发环节 ...`;</p>
+    <p class="code-line">const yanzhengTongguo = crypto.verify(</p>
+    <p class="code-line">    null,</p>
+    <p class="code-line">    Buffer.from(daiQianmingWenben, 'utf8'),</p>
+    <p class="code-line">    jueseJilu.gongyao,</p>
+    <p class="code-line">    Buffer.from(shijian.qianming, 'base64')</p>
+    <p class="code-line">);</p>
+    <p class="code-line">if (!yanzhengTongguo) return 'Ed25519 数字签名验签失败';</p>
+  </td></tr>
+</table>
+<p>白名单文件在每次校验时重新读取，而非在进程启动时一次性加载并缓存。这一选择牺牲了少量 I/O 性能，换来的是<strong>密钥轮换与新增机构无需重启链节点</strong>——后端启动时重写白名单，链端下一次校验即生效。对于需要长期运行的链节点，这一权衡是值得的。</p>
+<h2 id="s4-9">4.9 节点 HTTP API</h2>
+<p>每个节点对外暴露一组 REST 接口，供业务后端与调试工具调用。</p>
+<table>
+  <thead>
+    <tr><th>方法</th><th>路径</th><th>说明</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>GET</td><td><code>/nodeinfo</code></td><td>节点身份、块高、邻居数、最新哈希、校验状态</td></tr>
+    <tr><td>GET</td><td><code>/blocks</code></td><td>完整账本</td></tr>
+    <tr><td>GET</td><td><code>/blocks/:index</code></td><td>指定高度区块</td></tr>
+    <tr><td>GET</td><td><code>/validate</code></td><td>校验整链并返回出错区块定位</td></tr>
+    <tr><td>GET</td><td><code>/shijian</code></td><td>链上全部溯源事件，可按溯源码过滤</td></tr>
+    <tr><td>GET</td><td><code>/suyuan/:suyuanMa</code></td><td>单码链路事件</td></tr>
+    <tr><td>POST</td><td><code>/mineBlock</code></td><td>验签后挖矿出块并广播</td></tr>
+    <tr><td>GET/POST</td><td><code>/peers</code>、<code>/addPeer</code>、<code>/sync</code></td><td>邻居查询、连接、手动同步</td></tr>
+    <tr><td>GET</td><td><code>/lianmeng</code></td><td>联盟成员配置</td></tr>
+  </tbody>
+</table>
+<p><code>/mineBlock</code> 是唯一写入入口，也是攻击面所在，因此在此处强制执行验签：</p>
+<table class="code-table">
+  <tr><td>
+    <p class="code-line">const qianmingCuowu = syJiaoyanShijianQianming(data, true);  // 第二参数强制要求签名</p>
+    <p class="code-line">if (qianmingCuowu) {</p>
+    <p class="code-line">    res.status(403).send({ error: qianmingCuowu });</p>
+    <p class="code-line">    return;</p>
+    <p class="code-line">}</p>
+  </td></tr>
+</table>
+<p>强制参数 <code>true</code> 与链内校验使用的 <code>false</code> 形成区别：链内校验需兼容早期尚未引入签名机制的历史区块（否则旧账本会整链判定失效），而新块入口必须强制签名。这一区分保证了系统升级的向后兼容性。</p>
+<h2 id="s4-10">4.10 账本本地持久化</h2>
+<p>每个节点的账本落盘为独立 JSON 文件，路径为 <code>data/chain-&lt;p2p端口&gt;.json</code>，以端口区分避免三个节点互相覆盖。</p>
+<p>加载时有一个关键细节：即使读到的账本校验失败，也不清空、不拒绝启动，而是加载进内存并打印告警。</p>
+<table class="code-table">
+  <tr><td>
+    <p class="code-line">this.blockchain = bendiLian;</p>
+    <p class="code-line">const jiaoyanJieguo = this.jiaoyanQukuailianXiangqing(this.blockchain);</p>
+    <p class="code-line">if (jiaoyanJieguo.valid) {</p>
+    <p class="code-line">    console.log('本地账本加载成功，当前区块数:', this.blockchain.length);</p>
+    <p class="code-line">} else {</p>
+    <p class="code-line">    console.log('警告：加载的本地账本校验异常 -&gt;', jiaoyanJieguo.reason);</p>
+    <p class="code-line">}</p>
+  </td></tr>
+</table>
+<p>若校验失败就拒绝启动，节点将永远无法通过 P2P 从邻居恢复正确账本——因为恢复的前提是节点已经运行并能发起同步请求。加载脏数据并告警，再依靠同步机制自愈，是更合理的设计。</p>
+<h1 id="s5">5 业务后端设计与实现</h1>
+<p>后端承担四项职责：管理三家机构的密钥、把业务操作转换为可上链的签名事件、维护链下业务数据、向前端提供聚合视图。它不实现任何区块链逻辑，而是作为业务与链之间的适配层。</p>
+<h2 id="s5-1">5.1 角色与环节配置</h2>
+<p>业务规则的唯一来源集中在 <code>peizhi/juesePeizhi.js</code>。该文件定义了两张表：环节字典与角色配置。</p>
+<table class="code-table">
+  <tr><td>
+    <p class="code-line">const huanjieZiDian = {</p>
+    <p class="code-line">    chuchang_beian:     { mingcheng: '出厂备案', juese: 'gongyingshang', shunxu: 1 },</p>
+    <p class="code-line">    zhuangchuan_qiyun:  { mingcheng: '装船起运', juese: 'gongyingshang', shunxu: 2 },</p>
+    <p class="code-line">    daogang_ruqu:       { mingcheng: '到港入区', juese: 'wuliu',         shunxu: 3 },</p>
+    <p class="code-line">    baoshui_ruku:       { mingcheng: '保税入库', juese: 'wuliu',         shunxu: 4 },</p>
+    <p class="code-line">    haiguan_chayan:     { mingcheng: '海关查验', juese: 'haiguan',       shunxu: 5 },</p>
+    <p class="code-line">    haiguan_fangxing:   { mingcheng: '海关放行', juese: 'haiguan',       shunxu: 6 },</p>
+    <p class="code-line">    danzheng_cunzheng:  { mingcheng: '单证存证', juese: '*',             shunxu: 99 }</p>
+    <p class="code-line">};</p>
+  </td></tr>
+</table>
+<p><code>shunxu</code> 字段既决定前端时间线的展示顺序，也用于推导前置环节约束；<code>juese</code> 为 <code>'*'</code> 表示该环节可被任一角色办理，这是单证存证作为跨环节动作的特殊性。序号 99 使其在按顺序筛选常规环节时被自然排除，避免了额外的标志字段。</p>
+<p>角色配置除描述性信息外，还绑定了 <code>apiDizhi</code>——每个角色指向<strong>自己运行的链节点</strong>。这一绑定体现"谁的数据谁签名、谁上链"的原则：供应商的业务事件写到 3001 节点，物流的写到 3002，海关的写到 3003，再由 P2P 同步给全网。若所有角色都写同一个节点，则节点与业务方的对应关系名存实亡，联盟链退化为"一个节点 + 两个只读副本"。</p>
+<p>配置中还提供了三个派生函数：<code>quYunxuHuanjie</code> 计算某角色可签发的环节列表（用于生成链端白名单的授权字段）、<code>shifouYouQuan</code> 判断单次操作是否越权、<code>quLiuchengHuanjie</code> 按顺序返回六个常规环节。链端白名单的授权表即由 <code>quYunxuHuanjie</code> 生成，因此<strong>业务规则与链端授权表始终保持同源</strong>，不会出现两处配置漂移。</p>
+<h2 id="s5-2">5.2 密钥管理</h2>
+<p>后端首次启动时为三家机构各生成一对 Ed25519 密钥：</p>
+<table class="code-table">
+  <tr><td>
+    <p class="code-line">const { publicKey, privateKey } = crypto.generateKeyPairSync('ed25519');</p>
+    <p class="code-line">miYao = {</p>
+    <p class="code-line">    juese, mingcheng: juesePeizhi[juese].mingcheng,</p>
+    <p class="code-line">    gongyao: publicKey.export({ type: 'spki', format: 'pem' }).toString(),</p>
+    <p class="code-line">    siyao: privateKey.export({ type: 'pkcs8', format: 'pem' }).toString(),</p>
+    <p class="code-line">    chuangjianShijian: Date.now()</p>
+    <p class="code-line">};</p>
+  </td></tr>
+</table>
+<p>密钥以 PEM 格式存于 <code>backend/data/keys/&lt;角色&gt;.json</code>，私钥不出本机。启动时若密钥已存在则复用——这一点至关重要：若每次启动都重新生成，链上历史凭证的签名将全部无法验证，整链会被判定为非法。</p>
+<p>生成后立即将三家公钥与授权环节写入链端白名单文件：</p>
+<table class="code-table">
+  <tr><td>
+    <p class="code-line">baimingdan[juese] = {</p>
+    <p class="code-line">    juese, mingcheng, qiye: juesePeizhi[juese].qiye,</p>
+    <p class="code-line">    gongyao: miYao.gongyao,</p>
+    <p class="code-line">    yunxuHuanjie: quYunxuHuanjie(juese),   // 与业务规则同源</p>
+    <p class="code-line">    gengxinShijian: Date.now()</p>
+    <p class="code-line">};</p>
+  </td></tr>
+</table>
+<p>白名单只含公钥，不含私钥。即使该文件被攻击者读取，也只能验证签名而无法伪造签名。</p>
+<p>在真实生产环境中，私钥应存放于硬件安全模块（HSM）或密钥管理服务，并由机构独立保管。本系统为便于本地演示，将私钥存于文件系统，这一简化在第 9 章作为局限性说明。</p>
+<h2 id="s5-3">5.3 上链流程</h2>
+<p>一次完整的凭证上链在 <code>suyuanLuyou.js</code> 中经历六个步骤。</p>
+<p><strong>第一步，参数校验与商品存在性检查。</strong> 溯源码必须对应已建档的商品，否则拒绝。</p>
+<p><strong>第二步，角色权限校验。</strong> 调用 <code>shifouYouQuan(juese, huanjie)</code>，若角色无权签发该环节，返回 403 并说明原因。例如物流方尝试办理"海关放行"会被拒绝。</p>
+<p><strong>第三步，前置环节校验。</strong> 读取该溯源码已有的链上事件，确认当前环节的所有前置环节均已完成。系统按 <code>shunxu</code> 排序，检查序号小于当前环节的常规环节是否都已存在对应凭证。这一约束防止业务被跳过——例如未"装船起运"就直接"保税入库"，在物理上不可能发生。</p>
+<p><strong>第四步，构造规范化事件。</strong> 生成事件编号（<code>EVT-年月日-序号</code>），补全环节中文名、商品信息、操作角色、地点、备注与时间戳。</p>
+<p><strong>第五步，签名。</strong> 用该角色私钥对规范化原文签名，返回 <code>{ gongyao, qianming, daiQianmingWenben }</code>，三者一并写入事件。</p>
+<p><strong>第六步，写入链节点。</strong> 通过 HTTP 客户端 POST 到该角色对应的节点 <code>/mineBlock</code>，节点完成验签、挖矿、广播。</p>
+<p>值得强调的是，<strong>后端与链端的签名原文拼接函数必须逐字节一致</strong>。两侧分别位于 <code>backend/gongju/qianmingGongju.js</code> 与 <code>contracts/qianmingJiaoyan.js</code>，字段顺序、缺省值处理、JSON 序列化方式完全相同。这是选择同语言实现的重要原因：跨语言场景下，不同 JSON 库对浮点数、Unicode 转义、键序的处理差异极易导致验签失败，且排查困难。</p>
+<h2 id="s5-4">5.4 链节点客户端与全网聚合</h2>
+<p><code>gongju/qukuailianKehu.js</code> 封装了对三个节点的访问。它提供两类能力：单节点操作（写自己节点、查指定节点账本）与全网聚合（从三个节点分别拉取事件并去重合并）。</p>
+<p>聚合逻辑处理了一个现实问题：某个节点可能暂时离线。此时不应让整个查询失败，而应从其余在线节点获取数据，并在响应中标注哪些节点参与了本次查询。因此每个溯源事件在返回时都携带 <code>chixuJiedianMingcheng</code> 字段——列出持有该事件的节点名称。当前端展示"该凭证被 3 个节点共同持有"时，其数据来源正是这一字段。</p>
+<h2 id="s5-5">5.5 数据分层</h2>
+<p>系统严格区分链上与链下数据，依据是"是否需要不可篡改"。</p>
+<table>
+  <thead>
+    <tr><th>数据</th><th>存放位置</th><th>是否上链</th><th>理由</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>商品档案（名称、品牌、规格、批次）</td><td><code>backend/data/shangpin.json</code></td><td>否</td><td>允许修正录入错误，且不构成责任证据</td></tr>
+    <tr><td>流转凭证（谁、何时、何地、哪个环节）</td><td>联盟链区块 <code>data</code></td><td>是</td><td>责任认定依据，必须不可篡改</td></tr>
+    <tr><td>单证文件本体</td><td><code>backend/data/danzheng/</code></td><td>否</td><td>保护商业隐私，避免链上存储膨胀</td></tr>
+    <tr><td>单证 SHA-256 摘要</td><td>联盟链区块 <code>data.danzhengHash</code></td><td>是</td><td>以极小的链上开销实现完整性证明</td></tr>
+  </tbody>
+</table>
+<p>这一分层是区块链应用设计中的通用范式。把文件本体上链在技术上可行，但会带来两个问题：一是链上数据对所有节点可见，商业单据（如含报价的合同）不应如此；二是区块链的存储成本远高于普通文件系统，且只增不删。只上链摘要，既保留了"可验证"的核心价值，又规避了这两个问题。</p>
+<p>单证校验的流程因此为：读取本地文件 → 重新计算 SHA-256 → 与链上记录的摘要比对 → 一致则证明文件未被改动。若文件被替换，哈希必然不同；若链上记录被改，则区块哈希失配且整链校验失败。</p>
+<h2 id="s5-6">5.6 接口设计</h2>
+<p>后端统一挂载在 <code>/api</code> 前缀下，共五组路由。</p>
+<table>
+  <thead>
+    <tr><th>分组</th><th>代表接口</th><th>职责</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>/api/xitong</code></td><td><code>/peizhi</code>、<code>/gaishu</code></td><td>角色环节配置、首页聚合指标</td></tr>
+    <tr><td><code>/api/shangpin</code></td><td><code>GET /</code>、<code>POST /</code></td><td>商品列表与建档</td></tr>
+    <tr><td><code>/api/suyuan</code></td><td><code>GET /:suyuanMa</code>、<code>POST /shanglian</code></td><td>全链路查询、签名上链</td></tr>
+    <tr><td><code>/api/danzheng</code></td><td><code>/shangchuan</code>、<code>/cunzheng</code>、<code>/:id/jiaoyan</code></td><td>上传、存证、一致性校验</td></tr>
+    <tr><td><code>/api/jiedian</code></td><td><code>/</code>、<code>/quanwangJiaoyan</code>、<code>/moniCuangai</code></td><td>节点监控、交叉校验、篡改演示</td></tr>
+  </tbody>
+</table>
+<p>统一的错误处理中间件将底层异常转换为前端可直接展示的中文提示。链接失败（节点离线）返回 503 并附带 <code>lianjieShiBai</code> 标志，使前端能够区分"业务错误"与"节点不可达"两种情形，分别给出不同引导。</p>
+<p>后端还托管前端构建产物：若 <code>frontend/dist</code> 存在，则将其作为静态目录并处理 history 路由回退。这使系统可以单端口运行（4000），简化演示流程；开发阶段仍可通过 Vite 的 5173 端口享受热更新。</p>
+<h1 id="s6">6 前端设计与实现</h1>
+<h2 id="s6-1">6.1 技术方案</h2>
+<p>前端采用 Vue3 组合式 API + Vue Router + Vite，不引入 Element Plus、Ant Design 等 UI 框架。这一选择的原因是：溯源系统的视觉重心在于信息层次（时间线、状态标签、哈希片段），通用组件库的默认样式反而需要大量覆盖；手写设计系统能以更少的代码获得更统一的观感。</p>
+<p>全局样式定义了一套设计令牌，包括墨色层级（<code>--ink-1</code> 至 <code>--ink-3</code>）、背景、边框、三个业务方的主色（供应商蓝、物流绿、海关橙），以及统一的圆角、阴影与间距刻度。所有页面共享这套令牌，因此新增页面能自动获得一致的视觉语言。</p>
+<h2 id="s6-2">6.2 页面结构</h2>
+<p>系统共七个页面，按演示动线组织为三组：运行监控（系统总览、溯源查询、区块链浏览器）、业务操作（商品管理、凭证上链、单证存证）、联盟治理（节点监控）。</p>
+<p><strong>系统总览</strong>承担"一屏讲清系统是什么"的职责。顶部是联盟链标识与三个核心指标（在线商品、溯源凭证、区块高度、在线节点）；中部是三张节点卡片，展示各节点身份、块高、邻居数、最新哈希；下方是六环节分布图与业务方上链贡献条形图；底部是最近上链动态列表。指标卡的数字配有副标题说明其含义（如"全部含 Ed25519 签名"），避免数字孤立无解释。</p>
+<p><strong>溯源查询</strong>是面向消费者的核心页面。输入溯源码后，页面展示商品档案、六环节进度条、每个环节的时间线卡片与三节点交叉校验结果。时间线卡片包含环节名、签发角色标签、签名有效性标识、发生地点、事件编号、共同持有节点、区块高度与哈希、备注。区块哈希可点击复制，便于核对。</p>
+<p>进度条的设计考虑了一个细节：已完成的环节以实心圆点标注完成时间，未完成环节以空心圆点呈现并置灰，使用户一眼看出商品处于链路哪个位置。</p>
+<p><strong>凭证上链</strong>是业务操作的主入口。选择商品后，系统自动读取该商品已有进度，定位到下一个应办理的环节，并自动填充操作角色与常用地点。环节下拉框中，前置条件未满足的选项被禁用并标注"（前置环节未完成）"，从交互层面阻止非法操作，而非等到提交后才报错。</p>
+<p>提交成功后，页面展示本次上链的完整结果：区块号、区块哈希、nonce、签名原文与签名值。展示签名原文是有意为之——它让"数字签名签的是什么"这一抽象概念变得可见，是答辩时的有效素材。</p>
+<p><strong>单证存证</strong>分为上传与存证两步。上传区支持拖拽，上传后立即显示计算所得的 SHA-256 摘要；列表展示单证名称、关联商品、摘要片段、状态（已存证/待存证）、存证时间与区块号；每条记录提供"校验"按钮，点击后重新计算本地文件哈希并与链上记录比对，返回一致或失败。</p>
+<p><strong>节点监控</strong>展示三节点状态、全网交叉校验结果、篡改演示与联盟成员清单。篡改演示按钮触发后端接口，返回篡改前后的对比：篡改前全链校验通过，篡改后定位到具体区块并给出失败原因。页面明确标注"不修改真实账本，仅在副本上演示"，避免误解。</p>
+<p><strong>区块链浏览器</strong>支持切换节点查看账本，区块列表展示高度、摘要（商品名 + 环节名）、角色标签、时间戳与哈希片段，点击可展开查看完整业务载荷与原始 JSON。摘要的生成逻辑对创世区块与单证存证区块做了特判，避免出现 <code>undefined</code> 之类的不完整文本。</p>
+<h2 id="s6-3">6.3 状态管理与接口封装</h2>
+<p>全局状态极为轻量，仅包含三类内容：后端下发的角色与环节配置、首页概览数据、全局提示消息。配置只在应用启动时拉取一次，因为它在运行期不变；概览数据在切换页面时按需刷新。</p>
+<p>接口封装集中在 <code>api.js</code>，统一处理三类响应：成功时返回解析后的 JSON；业务错误时抛出带中文消息的异常；节点不可达时抛出带标记的异常，由页面决定是提示"稍后重试"还是"请检查链节点是否启动"。</p>
+<h2 id="s6-4">6.4 角色名称的中文化</h2>
+<p>一个容易被忽略但影响观感的细节：链上数据中角色以编码形式存储（<code>gongyingshang</code>、<code>wuliu</code>、<code>haiguan</code>），若前端直接渲染，界面会出现大量拼音编码，破坏专业性。系统通过配置接口下发编码到中文名的映射，所有展示角色的位置统一经映射函数转换。这一处理看似琐碎，实则决定了界面是否"像一个真实系统"而非"一个技术演示"。</p>
+<h1 id="s7">7 关键业务流程与三端联调</h1>
+<h2 id="s7-1">7.1 一次凭证上链的完整时序</h2>
+<p>以"保税物流仓办理到港入区"为例，完整调用链如下。</p>
+<table class="diagram-table">
+  <tr><td>
+    <p class="code-line">前端               后端(4000)              链节点(3002)         其他节点</p>
+    <p class="code-line"> │                    │                        │                  │</p>
+    <p class="code-line"> │ POST /api/suyuan/shanglian                   │                  │</p>
+    <p class="code-line"> │  {suyuanMa, huanjie, juese, didian}          │                  │</p>
+    <p class="code-line"> ├───────────────────►│                        │                  │</p>
+    <p class="code-line"> │                    │ 1 校验商品存在          │                  │</p>
+    <p class="code-line"> │                    │ 2 校验角色有权办此环节  │                  │</p>
+    <p class="code-line"> │                    │ 3 校验前置环节已完成    │                  │</p>
+    <p class="code-line"> │                    │ 4 构造规范化事件        │                  │</p>
+    <p class="code-line"> │                    │ 5 用 wuliu 私钥签名     │                  │</p>
+    <p class="code-line"> │                    │                        │                  │</p>
+    <p class="code-line"> │                    │ POST /mineBlock        │                  │</p>
+    <p class="code-line"> │                    ├───────────────────────►│                  │</p>
+    <p class="code-line"> │                    │                        │ 6 读白名单验签    │</p>
+    <p class="code-line"> │                    │                        │ 7 校验角色环节授权│</p>
+    <p class="code-line"> │                    │                        │ 8 PoW 挖矿出块    │</p>
+    <p class="code-line"> │                    │                        │ 9 落盘            │</p>
+    <p class="code-line"> │                    │                        │                  │</p>
+    <p class="code-line"> │                    │                        │ broadcastLatest  │</p>
+    <p class="code-line"> │                    │                        ├─────────────────►│</p>
+    <p class="code-line"> │                    │                        │                  │ 10 校验后追加</p>
+    <p class="code-line"> │                    │◄───────────────────────┤                  │</p>
+    <p class="code-line"> │                    │   {index, hash, nonce}  │                  │</p>
+    <p class="code-line"> │◄───────────────────┤                        │                  │</p>
+    <p class="code-line"> │ 展示区块号与签名    │                        │                  │</p>
+  </td></tr>
+</table>
+<p>这一时序体现了三个设计要点：业务校验全部在后端完成，链端只做与"身份与授权"相关的校验，职责清晰；写操作只发往该角色自己的节点，体现数据归属；广播由节点自行完成，后端不感知网络拓扑。</p>
+<h2 id="s7-2">7.2 联调中发现并解决的问题</h2>
+<p>三端联调过程中暴露出若干在单端测试时不可见的问题，记录如下。</p>
+<p><strong>（1）签名字段顺序不一致导致全部验签失败。</strong> 后端最初按事件对象的自然插入顺序序列化，链端按固定顺序拼接，两者在字段顺序上存在差异，导致同一内容的签名字节流不同。解决方式是两侧统一使用显式的固定字段顺序函数，并在两处注释中互相标注"必须与另一侧完全一致"。</p>
+<p><strong>（2）TCP 半包导致区块广播偶发丢失。</strong> 早期实现按 <code>data</code> 事件直接 <code>JSON.parse</code>，在网络繁忙时消息被拆成两段到达，解析失败并丢弃。改为按换行切分并保留残余缓冲后问题消失。该问题在小数据量下不易复现，直到一次性同步整链（十余个区块、数十 KB）时才稳定暴露。</p>
+<p><strong>（3）前端环节下拉框默认未选中。</strong> 原始实现仅在用户手动输入溯源码后才加载进度，导致页面初次进入时下拉框为空。改为页面加载时自动选取第一个商品并预填下一环节后，操作路径从"输入 → 等待 → 选择"缩短为"确认 → 提交"。</p>
+<p><strong>（4）溯源页首屏空白。</strong> 页面原设计为"输入溯源码后才展示内容"，首屏仅有搜索框，视觉上显得空洞。改为默认加载第一个商品的全链路后，页面一进入即有实质内容，同时保留搜索能力。</p>
+<p><strong>（5）单证文件名乱码。</strong> multer 对含中文的文件名按 latin1 解码，导致显示为乱码。解决方案是在接收后按 UTF-8 重新解码，并对路径分隔符等危险字符做替换以防路径穿越。</p>
+<p><strong>（6）六环节分布图出现多余条目。</strong> 统计时把"单证存证"也计入，导致总览页显示七个环节而非六个。修正为按 <code>shunxu &lt; 99</code> 过滤，与业务定义保持一致。</p>
+<p>这些问题大多不是算法错误，而是集成层面的契约不一致，印证了"三端联调不可省略"这一工程经验。</p>
+<h2 id="s7-3">7.3 一键启动与演示数据</h2>
+<p>为降低演示门槛，后端提供两个辅助脚本。<code>qidongQuanbu.js</code> 以子进程方式同时拉起三个链节点与后端本身，并以彩色前缀区分日志来源，避免在四个终端间来回切换。<code>shengchengYanshiShuju.js</code> 通过正常业务接口（而非直接写文件）生成 4 个处于不同阶段的商品、15 条凭证与 3 份已存证单证，确保演示数据在业务上完全合法——它走的是与前端完全相同的签名与上链路径。</p>
+<p>演示数据的设计覆盖了链路的典型状态：一个商品已完成全部六环节并放行，两个处于运输途中（分别完成 2/6 与 4/6），一个尚未开始。这样在总览页与溯源页都能展示出进度差异，而非清一色的"已完成"。</p>
+<h1 id="s8">8 系统测试与结果分析</h1>
+<h2 id="s8-1">8.1 测试环境与方法</h2>
+<p>测试在本机完成，环境为 Windows 平台、Node.js 22.22.2。测试分三个层次：链端单元自测、后端端到端自测、人工联调验收。前两者以脚本形式固化（<code>npm test</code> 与 <code>npm run ceshi</code>），可重复执行；后者通过浏览器实际操作与截图核对。</p>
+<p>链端自测覆盖出块、哈希校验、篡改定位三类核心能力。后端端到端自测串起完整业务流：建档 → 六环节上链 → 越权拦截 → 顺序拦截 → 单证上传存证 → 一致性校验 → 篡改演示，共 21 项断言。</p>
+<h2 id="s8-2">8.2 三节点联盟链启动测试</h2>
+<p>依次启动三个节点后，各节点状态如下。</p>
+<table>
+  <thead>
+    <tr><th>节点</th><th>角色</th><th>块高</th><th>邻居数</th><th>校验状态</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>3001</td><td>海外供应商</td><td>16</td><td>2</td><td>通过</td></tr>
+    <tr><td>3002</td><td>保税物流仓</td><td>16</td><td>2</td><td>通过</td></tr>
+    <tr><td>3003</td><td>自贸港海关</td><td>16</td><td>2</td><td>通过</td></tr>
+  </tbody>
+</table>
+<p>三个节点两两互为邻居（邻居数均为 2），构成全互联拓扑。三者块高一致、最新区块哈希一致，说明广播与同步机制工作正常。</p>
+<p>测试中还验证了断线重连：关闭其中一个节点后重新启动，该节点通过握手与同步自动追平至当前高度，无需人工干预。</p>
+<h2 id="s8-3">8.3 业务链路测试</h2>
+<p>生成演示数据后，系统总览指标如下。</p>
+<table>
+  <thead>
+    <tr><th>指标</th><th>数值</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>在售商品</td><td>4</td></tr>
+    <tr><td>溯源凭证</td><td>15</td></tr>
+    <tr><td>已通关商品</td><td>1</td></tr>
+    <tr><td>单证总数 / 已存证</td><td>3 / 3</td></tr>
+    <tr><td>区块总数</td><td>16</td></tr>
+    <tr><td>在线节点</td><td>3 / 3</td></tr>
+    <tr><td>全网账本一致</td><td>是</td></tr>
+  </tbody>
+</table>
+<p>六环节的凭证分布为：出厂备案 3 条、装船起运 3 条、到港入区 2 条、保税入库 2 条、海关查验 1 条、海关放行 1 条，另有单证存证 3 条，合计 15 条。该分布与四个商品的进度状态完全吻合：完成 6/6 的商品贡献了六个环节各一条，完成 4/6 的商品贡献前四个环节，完成 2/6 的商品贡献前两个环节，尚未开始的商品不产生凭证。</p>
+<p>按角色统计，海外供应商签发 7 条、保税物流仓 4 条、自贸港海关 4 条。供应商数量偏多是因为两条单证存证由其发起。</p>
+<h2 id="s8-4">8.4 溯源查询与签名验证</h2>
+<p>以已完成全链路的 <code>FTP-20261126-0001</code>（澳洲进口成人奶粉）为例，查询结果如下。</p>
+<table>
+  <thead>
+    <tr><th>环节</th><th>签发角色</th><th>签名</th><th>区块</th><th>持有节点数</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>出厂备案</td><td>海外供应商</td><td>有效</td><td>#1</td><td>3</td></tr>
+    <tr><td>装船起运</td><td>海外供应商</td><td>有效</td><td>#2</td><td>3</td></tr>
+    <tr><td>到港入区</td><td>保税物流仓</td><td>有效</td><td>#3</td><td>3</td></tr>
+    <tr><td>保税入库</td><td>保税物流仓</td><td>有效</td><td>#4</td><td>3</td></tr>
+    <tr><td>海关查验</td><td>自贸港海关</td><td>有效</td><td>#5</td><td>3</td></tr>
+    <tr><td>海关放行</td><td>自贸港海关</td><td>有效</td><td>#6</td><td>3</td></tr>
+    <tr><td>单证存证</td><td>海外供应商</td><td>有效</td><td>#13</td><td>3</td></tr>
+    <tr><td>单证存证</td><td>自贸港海关</td><td>有效</td><td>#14</td><td>3</td></tr>
+  </tbody>
+</table>
+<p>六个环节的签名全部通过验证，每条凭证均被三个节点共同持有。三节点交叉校验结果一致：三者块高均为 16，最新哈希相同，校验结论均为"所有区块完整未被篡改"。</p>
+<h2 id="s8-5">8.5 权限与顺序拦截测试</h2>
+<p><strong>越权测试</strong>：以物流角色尝试办理"海关放行"环节，后端返回 403，提示该角色无权签发此环节。此拦截发生在业务层，未触达链节点。</p>
+<p><strong>绕过测试</strong>：直接向链节点 <code>POST /mineBlock</code> 提交不带签名的业务事件，链端返回 403，提示"业务溯源事件缺少角色数字签名，链端拒绝直接上链"。这验证了链端二次校验的有效性——攻击者即使掌握节点接口地址，也无法伪造凭证。</p>
+<p><strong>顺序测试</strong>：在未完成"装船起运"的情况下直接办理"保税入库"，后端返回 403，提示前置环节未完成。前端层面，该选项在下拉框中已被禁用，正常操作路径下无法选中。</p>
+<p>三类拦截分别在业务层、链层、交互层生效，形成纵深防御。</p>
+<h2 id="s8-6">8.6 单证存证与一致性校验</h2>
+<p>上传一份单证后，系统计算 SHA-256 并上链存证，返回区块高度。调用一致性校验接口，结果如下。</p>
+<table>
+  <thead>
+    <tr><th>校验项</th><th>结果</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>当前文件哈希</td><td><code>b450fc3d...beb66ff0</code></td></tr>
+    <tr><td>链上存证哈希</td><td><code>b450fc3d...beb66ff0</code></td></tr>
+    <tr><td>本地记录哈希</td><td><code>b450fc3d...beb66ff0</code></td></tr>
+    <tr><td>结论</td><td>完全一致，未被篡改</td></tr>
+  </tbody>
+</table>
+<p>三者一致说明文件本体、本地记录与链上存证三处数据相互印证。若替换文件内容，当前哈希将变化而与链上记录不符；若修改链上记录，则该区块哈希失配，整链校验失败——两条攻击路径都会被发现。</p>
+<h2 id="s8-7">8.7 篡改检测测试</h2>
+<p>调用篡改演示接口，系统以物流节点账本副本为对象，将第 15 号区块中某条凭证的"发生地点"由"海口综保区海关业务窗口"改为"海口综保区海关业务窗口（被恶意篡改）"，随后用与链端相同的校验逻辑复算全链。结果对比：</p>
+<table>
+  <thead>
+    <tr><th>阶段</th><th>校验结果</th><th>出错区块</th><th>原因</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>篡改前</td><td>通过</td><td>—</td><td>所有区块完整未被篡改</td></tr>
+    <tr><td>篡改后</td><td>失败</td><td>#15</td><td>区块 #15 的哈希与内容不匹配（数据可能被篡改）</td></tr>
+  </tbody>
+</table>
+<p>系统不仅判定失败，还精确定位到第 15 号区块。定位能力的来源是校验函数逐块比对并返回具体原因：由于第 15 块内容被改而哈希未同步更新，<code>calculateHashForBlock</code> 的结果与原 <code>hash</code> 字段不符，立即在该块暴露，无需等待后续块失配。</p>
+<p>测试同时确认，篡改仅影响被操作的副本，真实账本未发生变化，另外两个节点仍持有正确数据。这正对应现实中的攻击场景：攻击者只能控制自己那一个节点，无法同时修改三方副本。</p>
+<h2 id="s8-8">8.8 手动同步恢复测试</h2>
+<p>对某节点账本执行篡改后，调用该节点的同步接口，节点检测到本地链校验失败，主动向邻居请求完整账本，并按"本地无效且对方链不短于本地"的条件执行替换，恢复至正确状态。恢复后该节点校验通过，与其余节点哈希一致。</p>
+<p>这一测试验证了 4.6.3 节所述的自愈机制：篡改不是永久性破坏，只要有诚实节点存在，被污染节点即可自动修复。这也是分布式账本相对单副本存储的核心优势。</p>
+<h2 id="s8-9">8.9 结果分析</h2>
+<p>综合上述测试，系统达成了第 1.3 节设定的四项设计目标。联盟链层面，三节点全互联、块高一致、准入机制生效；业务层面，六个环节与单证存证形成完整闭环；可信层面，签名覆盖全部业务凭证且链端二次校验可拦截绕过；演示层面，篡改可被定位、可被恢复。</p>
+<p>测试也暴露了性能上的边界：当前 PoW 难度 3 下单块出块在数十毫秒量级，若同时提交大量凭证，串行挖矿会成为瓶颈。对于教学与演示场景（凭证量在数十条量级）这不构成问题，但距离生产级吞吐仍有差距，改进方向见第 10 章。</p>
+<h1 id="s9">9 安全性分析</h1>
+<h2 id="s9-1">9.1 威胁模型</h2>
+<p>本系统假设的攻击者能力为：可访问任一节点的 HTTP 接口；可读取并修改某节点本地的账本 JSON 文件；可发起任意业务请求。攻击者<strong>不具备</strong>的能力为：同时控制三个节点；获取其他机构的私钥；破解 SHA-256 或 Ed25519。</p>
+<h2 id="s9-2">9.2 攻击面与防御措施</h2>
+<table>
+  <thead>
+    <tr><th>攻击方式</th><th>防御机制</th><th>实际效果</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>直接修改本地账本 JSON</td><td>区块哈希自校验 + 链式 previousHash + 邻居交叉校验</td><td>节点重启或校验时立即报警，并可从邻居恢复</td></tr>
+    <tr><td>绕过业务后端直接调用 <code>/mineBlock</code> 伪造凭证</td><td>链端强制验签 + 公钥白名单 + 角色环节授权</td><td>401/403 拒绝，事件无法进入区块</td></tr>
+    <tr><td>冒用他人身份签发</td><td>公钥需与白名单逐字节一致</td><td>公钥不匹配即拒绝</td></tr>
+    <tr><td>越权签发不属于自己的环节</td><td>链端检查 <code>yunxuHuanjie</code> 授权列表</td><td>明确提示无权签发该环节</td></tr>
+    <tr><td>篡改已上链凭证内容</td><td>内容变动导致区块哈希失配</td><td>立即定位到具体区块</td></tr>
+    <tr><td>篡改单证文件</td><td>重新计算 SHA-256 与链上摘要比对</td><td>比对失败，暴露改动</td></tr>
+    <tr><td>非联盟节点接入网络</td><td>握手阶段校验 P2P 端口白名单</td><td>连接被立即断开</td></tr>
+    <tr><td>替换创世区块重建假链</td><td>整链校验首步比对固定创世块</td><td>判定创世块不一致，整链非法</td></tr>
+  </tbody>
+</table>
+<h2 id="s9-3">9.3 关键设计的有效性讨论</h2>
+<p><strong>为什么单点篡改无法成功？</strong> 四个层面共同作用：其一，区块哈希由自身全部字段算出，改一字节即失配；其二，<code>previousHash</code> 将区块串联，改一块导致后续断裂；其三，业务凭证携带签名，改内容必然验签失败；其四，三方各持副本，单方修改无法改变另外两份的结论。四者叠加使篡改不仅会被发现，而且无法掩盖。</p>
+<p><strong>为什么链端必须独立验签？</strong> 若仅在业务后端校验，则后端成为单点信任源。一旦后端被攻破或接口被绕过，链上就会出现伪造凭证，而链的哈希校验对此完全无感——因为区块本身构造合法。链端验签把信任锚点从"后端进程"转移到"密码学公钥"，这是本质区别。</p>
+<p><strong>为什么签名原文要规范化？</strong> Ed25519 签名作用于字节流而非对象。若两侧序列化不一致，同一逻辑事件会产生不同字节流，验签失败。规范化通过固定字段顺序与统一缺省值处理，使"逻辑相同"等价于"字节相同"。这是跨主体签名协作的必要前提。</p>
+<h2 id="s9-4">9.4 局限性与改进方向</h2>
+<p>本系统在教学场景下达成目标，但作为生产系统仍存在以下不足，需如实说明。</p>
+<p><strong>第一，私钥保护强度不足。</strong> 私钥以明文 PEM 存于文件系统，任何能读取该文件的人都能伪造签名。生产环境应使用 HSM 或 KMS，并设置访问审计。</p>
+<p><strong>第二，PoW 不适合联盟链生产环境。</strong> 联盟链节点经准入筛选，无需以算力抗女巫攻击。PoW 带来的延迟与能耗在真实业务中不可接受，应替换为 PBFT 或 Raft。</p>
+<p><strong>第三，缺乏身份证书体系。</strong> 当前公钥由系统自行生成并登记，没有第三方 CA 背书。攻击者若能改写白名单文件，即可登记自己的公钥。生产环境应引入 CA 签发证书，白名单变更需多方共识。</p>
+<p><strong>第四，节点数量少导致抗共谋能力弱。</strong> 三节点中若两方共谋，可形成多数并压制第三方。业务方扩充至 5 个以上可显著提升抗共谋门槛，这也是考核要求中"不局限于三个业务方"的现实意义。</p>
+<p><strong>第五，缺乏对链上数据的隐私保护。</strong> 当前业务凭证字段对所有节点明文可见。若涉及商业敏感信息（如成交价格），需要引入哈希承诺或零知识证明，实现"可验证但不可见"。</p>
+<h1 id="s10">10 总结与展望</h1>
+<h2 id="s10-1">10.1 工作总结</h2>
+<p>本文围绕自贸港跨境商品溯源场景，设计并实现了一套由三个业务方节点构成联盟链的可运行系统，完成了从链端内核、业务后端到可视化前端的全栈实现。</p>
+<p>在区块链端，自行实现了区块结构、SHA-256 哈希计算、难度 3 的工作量证明、基于 TCP 与 NDJSON 的 P2P 协议、最长链原则与分叉替换、联盟准入白名单，并在其之上叠加 Ed25519 签名与角色环节授权的链端二次校验。区块 <code>data</code> 字段改造为支持结构化对象，使溯源凭证能够原样上链并按溯源码检索。</p>
+<p>在业务后端，建立了密钥管理、事件规范化与签名、链节点客户端、业务数据存储四个基础模块，实现了商品建档、凭证上链、单证存证、全链路查询、节点监控五组接口，并通过"业务规则与链端授权表同源"的设计保证两处配置不漂移。</p>
+<p>在前端，以七个页面覆盖监控、操作、治理三类场景，实现了从商品建档到全链路溯源展示的完整操作路径，并通过自动定位下一环节、禁用非法选项等交互设计降低误操作概率。</p>
+<p>系统通过了 21 项端到端断言与完整的人工联调验收。实测三节点各持 16 个区块、账本三方一致、15 条凭证签名全部有效；越权、绕过、跳序三类非法操作分别在业务层、链层、交互层被拦截；篡改演示可精确定位到具体区块，并可通过同步机制恢复。</p>
+<h2 id="s10-2">10.2 主要收获</h2>
+<p>本设计最深的一点体会是：<strong>区块链解决的不是"存储"问题，而是"信任归属"问题。</strong> 哈希与链式结构保证数据写入后不可改，但"这条数据是谁写的"必须由数字签名回答。若只有哈希没有签名，系统能防篡改却防不了伪造；若只有签名没有哈希，签名可被整体替换而难以察觉。二者结合，才构成完整的可信链条。</p>
+<p>第二点体会是<strong>契约一致性比算法复杂度更易出错</strong>。联调中出现的问题，绝大多数不是密码学或共识算法的错误，而是两侧对"字段顺序""编码方式""缺省值"的理解不一致。这提示工程实践中，跨模块的显式契约（哪怕只是一个固定顺序的序列化函数）比精巧的算法更值得投入注意力。</p>
+<p>第三点体会是<strong>教学项目的价值在于可解释性</strong>。选择自研而非框架，代价是更多的代码量与更长的调试时间，收益是每一处机制都能被指着代码讲清楚。当被问及"区块哈希是怎么算的""节点怎么知道对方是联盟成员"时，可以直接打开对应文件逐行说明，而不是回答"框架帮我们做了"。</p>
+<h2 id="s10-3">10.3 后续工作</h2>
+<p>后续可从四个方向深化。<strong>共识层</strong>，以 PBFT 替换 PoW，实现无挖矿的秒级确认，并补充视图切换与容错分析。<strong>身份层</strong>，引入 CA 或国密 SM2 证书体系，使节点身份由第三方背书，白名单变更走多方共识流程。<strong>隐私层</strong>，对敏感字段引入哈希承诺或零知识证明，实现选择性披露。<strong>业务层</strong>，按考核要求所述扩展至 5 至 6 个业务方，纳入检测机构、船公司与分销商，形成更贴近真实跨境链路的多节点网络，并在扩张过程中检验准入机制与同步机制的伸缩性。</p>
+<h1 id="cankao">参考文献</h1>
+<p>[1] 邵奇峰, 金澈清, 张召, 等. 区块链技术: 架构及进展[J]. 计算机学报, 2018, 41(5): 969-988.</p>
+<p>[2] 袁勇, 王飞跃. 区块链技术发展现状与展望[J]. 自动化学报, 2016, 42(4): 481-494.</p>
+<p>[3] Nakamoto S. Bitcoin: A Peer-to-Peer Electronic Cash System[EB/OL]. 2008.</p>
+<p>[4] Androulaki E, Barger A, Bortnikov V, et al. Hyperledger Fabric: A Distributed Operating System for Permissioned Blockchains[C]. Proceedings of the Thirteenth EuroSys Conference, 2018: 1-15.</p>
+<p>[5] 李彬, 曹望璋, 祁兵, 等. 区块链技术在能源互联网中的应用综述[J]. 电力系统自动化, 2019, 43(9): 15-28.</p>
+<p>[6] Bernstein D J, Duif N, Lange T, et al. High-Speed High-Security Signatures[J]. Journal of Cryptographic Engineering, 2012, 2(2): 77-89.</p>
+<p>[7] 中华人民共和国海关总署. 中华人民共和国海关进出口货物报关单填制规范[Z]. 2019.</p>
+<p>[8] 国务院. 海南自由贸易港建设总体方案[Z]. 2020.</p>
+<h1 id="fulu">附录</h1>
+<h2 id="fulu">附录 A 接口清单</h2>
+<p><strong>区块链节点（3001 / 3002 / 3003）</strong></p>
+<table>
+  <thead>
+    <tr><th>方法</th><th>路径</th><th>说明</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>GET</td><td><code>/nodeinfo</code></td><td>节点身份、块高、邻居、校验状态</td></tr>
+    <tr><td>GET</td><td><code>/blocks</code></td><td>完整账本</td></tr>
+    <tr><td>GET</td><td><code>/blocks/:index</code></td><td>指定高度区块</td></tr>
+    <tr><td>GET</td><td><code>/validate</code></td><td>校验整链并定位出错区块</td></tr>
+    <tr><td>GET</td><td><code>/shijian</code></td><td>链上全部溯源事件</td></tr>
+    <tr><td>GET</td><td><code>/suyuan/:suyuanMa</code></td><td>单码链路事件</td></tr>
+    <tr><td>POST</td><td><code>/mineBlock</code></td><td>验签后挖矿出块并广播</td></tr>
+    <tr><td>GET</td><td><code>/peers</code></td><td>已连接邻居列表</td></tr>
+    <tr><td>POST</td><td><code>/addPeer</code></td><td>连接新邻居</td></tr>
+    <tr><td>POST</td><td><code>/sync</code></td><td>主动请求同步</td></tr>
+    <tr><td>GET</td><td><code>/lianmeng</code></td><td>联盟成员配置</td></tr>
+  </tbody>
+</table>
+<p><strong>业务后端（4000）</strong></p>
+<table>
+  <thead>
+    <tr><th>方法</th><th>路径</th><th>说明</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>GET</td><td><code>/api/xitong/peizhi</code></td><td>角色与环节配置</td></tr>
+    <tr><td>GET</td><td><code>/api/xitong/gaishu</code></td><td>首页总览数据</td></tr>
+    <tr><td>GET</td><td><code>/api/shangpin</code></td><td>商品列表</td></tr>
+    <tr><td>POST</td><td><code>/api/shangpin</code></td><td>商品建档</td></tr>
+    <tr><td>GET</td><td><code>/api/suyuan</code></td><td>全部溯源进度</td></tr>
+    <tr><td>GET</td><td><code>/api/suyuan/:suyuanMa</code></td><td>单码全链路</td></tr>
+    <tr><td>POST</td><td><code>/api/suyuan/shanglian</code></td><td>签名并上链</td></tr>
+    <tr><td>POST</td><td><code>/api/danzheng/shangchuan</code></td><td>上传单证并计算哈希</td></tr>
+    <tr><td>POST</td><td><code>/api/danzheng/cunzheng</code></td><td>单证哈希存证</td></tr>
+    <tr><td>GET</td><td><code>/api/danzheng/:id/jiaoyan</code></td><td>一致性校验</td></tr>
+    <tr><td>GET</td><td><code>/api/jiedian</code></td><td>三节点监控</td></tr>
+    <tr><td>POST</td><td><code>/api/jiedian/quanwangJiaoyan</code></td><td>全网交叉校验</td></tr>
+    <tr><td>POST</td><td><code>/api/jiedian/moniCuangai</code></td><td>篡改演示</td></tr>
+    <tr><td>POST</td><td><code>/api/jiedian/:juese/tongbu</code></td><td>触发同步恢复</td></tr>
+  </tbody>
+</table>
+<h2 id="fulu">附录 B 运行步骤</h2>
+<table class="code-table">
+  <tr><td>
+    <p class="code-line"># 1 安装依赖（首次）</p>
+    <p class="code-line">cd contracts &amp;&amp; npm install</p>
+    <p class="code-line">cd ../backend &amp;&amp; npm install</p>
+    <p class="code-line">cd ../frontend &amp;&amp; npm install</p>
+    <p class="code-line">&nbsp;</p>
+    <p class="code-line"># 2 启动三个联盟节点（三个终端）</p>
+    <p class="code-line">cd contracts &amp;&amp; npm run node:gongyingshang   # 2727 / 3001</p>
+    <p class="code-line">cd contracts &amp;&amp; npm run node:wuliu           # 2728 / 3002</p>
+    <p class="code-line">cd contracts &amp;&amp; npm run node:haiguan         # 2729 / 3003</p>
+    <p class="code-line">&nbsp;</p>
+    <p class="code-line"># 3 启动业务后端（第四个终端）</p>
+    <p class="code-line">cd backend &amp;&amp; npm start                       # 4000</p>
+    <p class="code-line">&nbsp;</p>
+    <p class="code-line"># 4 构建并访问前端</p>
+    <p class="code-line">cd frontend &amp;&amp; npm run build                  # 之后访问 http://127.0.0.1:4000</p>
+    <p class="code-line"># 或开发模式</p>
+    <p class="code-line">cd frontend &amp;&amp; npm run dev                    # http://127.0.0.1:5173</p>
+    <p class="code-line">&nbsp;</p>
+    <p class="code-line"># 可选：一键启动三节点与后端</p>
+    <p class="code-line">cd backend &amp;&amp; npm run quanbu</p>
+    <p class="code-line">&nbsp;</p>
+    <p class="code-line"># 可选：生成演示数据</p>
+    <p class="code-line">cd backend &amp;&amp; npm run yanshi</p>
+  </td></tr>
+</table>
+<h2 id="fulu">附录 C 自测命令</h2>
+<table class="code-table">
+  <tr><td>
+    <p class="code-line">cd contracts &amp;&amp; npm test        # 链端自测：出块、校验、篡改定位</p>
+    <p class="code-line">cd backend   &amp;&amp; npm run ceshi   # 端到端自测：21 项断言</p>
+  </td></tr>
+</table>
+<!--BODY-END-->
+</section>
+
+</body>
+</html>
